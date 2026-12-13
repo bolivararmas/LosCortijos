@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Los Cortijos de Loma Linda | Antecedentes de la Junta de Condominio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Encabezado -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">RIF J-40619737-8</span>
+          <span>•</span>
+          <span>Corte documental: 13 de diciembre de 2026</span>
+          <span>•</span>
+          <span>Asamblea Ordinaria: 15 de diciembre de 2026</span>
+          <span>•</span>
+          <span>Gobernanza, Continuidad y Controles</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">Los Cortijos de Loma Linda | Junta de Condominio</h1>
+        <p class="text-base font-medium text-blue-600 dark:text-blue-400 mt-0.5">Antecedentes de la Junta de Condominio</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-200 dark:bg-slate-900 p-1 text-xs font-medium">
+          <button data-tab="actual" class="tab-btn px-3 py-1.5 rounded-md bg-blue-600 text-white">Gestión Actual (2023–2026)</button>
+          <button data-tab="historia" class="tab-btn px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-300">Historia de las Juntas (2015–2026)</button>
+        </div>
+        <button id="themeToggle" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-800">
+          Tema Claro / Oscuro
+        </button>
+      </div>
+    </header>
+
+    
+    <!-- Selector Global Unificado de Períodos + Filtro por Año -->
+    <section class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Período:</span>
+        <button data-period="hist_prev" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Histórico – gestión actual</button>
+        <span class="h-5 w-px bg-amber-500/80 mx-1" title="Separador: Histórico previo vs. Gestión Actual (Ago–Sep 2023)"></span>
+        <button data-period="curr" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white">Gestión actual (2023 – presente)</button>
+        <button data-period="y2026" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Año 2026</button>
+        <button data-period="total" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Total (Histórico – Actualidad)</button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <label for="yearFilter" class="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filtrar por año:</label>
+        <select id="yearFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="none">Sin filtro anual</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2016">2016</option>
+        </select>
+      </div>
+    </section>
+
+
+    <!-- BLOQUE: INDICADORES CLAVE DE GOBERNANZA -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="kpiContainer"></section>
+
+    <!-- BLOQUE: DURACIÓN DE JUNTAS Y PARTICIPACIÓN EN ASAMBLEAS -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Continuidad Institucional</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Duración de Juntas, Integrantes y Respaldo en Asambleas</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativa histórica con línea de promedio y separador del inicio de la gestión actual (agosto 2023)</p>
+      </div>
+    </div>
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="mb-3">
+          <h3 class="text-sm font-semibold">Duración por Junta de Condominio (Meses) vs. Promedio</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="boardDurSub">Promedio histórico de 4 juntas documentadas</p>
+        </div>
+        <div class="h-80"><canvas id="boardsDurationChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="mb-3">
+          <h3 class="text-sm font-semibold">Integrantes Documentados por Período y Quórum de Asambleas</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Asambleas 2023 (59,18%) y 2025 (45,74%) aprobadas con 100% de unanimidad</p>
+        </div>
+        <div class="h-80"><canvas id="membersCountChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- BLOQUE: PERMANENCIA, INGRESOS Y RENUNCIAS (2023–2026) -->
+    <div id="ganttSection" class="space-y-4">
+      
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Composición y Rotación</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Trazabilidad de Permanencia, Ingresos y Renuncias (2023–2026)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cada ingreso y renuncia cuenta con acta o carta formal archivada • Néstor Vidaurre en verde hasta el 08 Dic 2026, cambiando a rojo desde su renuncia</p>
+      </div>
+    </div>
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Permanencia promedio de los 11 integrantes de la gestión actual: <span class="font-semibold text-slate-800 dark:text-slate-200">16,8 meses</span> • Vigentes actuales acumulan <span class="font-semibold text-emerald-600 dark:text-emerald-400">40,1 meses</span></p>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Activo / Vigente</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Renuncia / Salida</span>
+          </div>
+        </div>
+        <div class="h-96"><canvas id="membersGanttChart"></canvas></div>
+
+        <div class="overflow-x-auto pt-2 border-t border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+                <th class="py-2.5 px-3">Integrante</th>
+                <th class="py-2.5 px-3">Apto.</th>
+                <th class="py-2.5 px-3">Ingreso</th>
+                <th class="py-2.5 px-3">Cese / Estatus</th>
+                <th class="py-2.5 px-3 text-right">Permanencia</th>
+                <th class="py-2.5 px-3">Respaldo Documental</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- PESTAÑA 1: GESTIÓN ACTUAL — LOGROS OPERATIVOS, CONTROLES Y COMPOSICIÓN -->
+    <div id="panelActual" class="space-y-6">
+      
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Resultados Verificables de la Gestión</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Controles Implantados y Obras Técnicas Ejecutadas (2023–2026)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hechos documentados en informes técnicos, actas, auditoría externa y 12 comunicados formales a la comunidad</p>
+      </div>
+    </div>
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-emerald-500 rounded-xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Seguridad Estructural Post-Sismo (Jul 2026)</p>
+          <p class="text-sm font-semibold mt-1">Inspección Estructural + Certificación de Ascensores</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Tras el doblete sísmico del 24/06/2026 (>1.300 réplicas), se ejecutó evaluación estructural Nivel 1 ATC-20 / COVENIN (Ing. Nelson Zambrano, CIV 66.818, 15/07/2026) y diagnóstico técnico de ascensores (KOYO N.Y., SENCAMER ASC-116, 22/07/2026: equipos aptos para uso).</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-blue-500 rounded-xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-blue-600 dark:text-blue-400">Transparencia Digital y Legal (2023–2026)</p>
+          <p class="text-sm font-semibold mt-1">IGEMAS en Línea, Libro Notariado y Cuenta R4</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Libro de Actas notariado (Baruta, 30/11/2023), auditoría NISR 4400 del ejercicio 2022, plataforma web IGEMAS (Abr 2024), cese de compensaciones sin soporte, 12 comunicados formales, chat vecinal abierto y conciliación automática R4 (Nov 2026).</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-orange-500 rounded-xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-orange-600 dark:text-orange-400">Infraestructura, Agua y Seguridad (2024–2026)</p>
+          <p class="text-sm font-semibold mt-1">Pozo Factible, Piscina, CCTV y Recuperación Edificio</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Estudio hidrogeológico positivo para pozo profundo 80–100 m en talud Norte (Geonarf, Jul 2025), reparación de filtraciones de piscina, impermeabilización y fachadas (Mar–May 2025), actualización CCTV (Abr 2026) y rehabilitación de áreas comunes (May–Ago 2026).</p>
+        </div>
+      </section>
+
+      <!-- Contraste de Control: Situación Recibida vs Control Implantado -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-3">Contraste de Control Interno: Situación Recibida (Hasta Ago 2023) vs. Estado Actual (Dic 2026)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+                <th class="py-2 px-3">Área de Gestión</th>
+                <th class="py-2 px-3">Situación Recibida (Auditoría 2022 / Ago 2023)</th>
+                <th class="py-2 px-3">Control Implantado (2023–2026)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold">Formalidad y Libros</td>
+                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">RIF vencido desde 2018; convocatorias fallidas 2021–2023; sin renovación de Junta.</td>
+                <td class="py-2.5 px-3 font-medium">RIF vigente, Libro de Actas notariado (Baruta, Nov 2023) y 2 asambleas aprobadas por unanimidad (59,18% y 45,74%).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold">Respaldo Documental</td>
+                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Hojas Excel manuales; 57% de soportes 2022 sin valor probatorio (Auditoría NISR 4400).</td>
+                <td class="py-2.5 px-3 font-medium">Sistema IGEMAS en línea (Abr 2024) con 36 partidas codificadas, facturación formal y consulta individual por propietario.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold">Conciliación y Normas</td>
+                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Sin auxiliares contables, sin conciliaciones sistemáticas ni planificación anual en 2022.</td>
+                <td class="py-2.5 px-3 font-medium">Cese de compensaciones sin respaldo (Com. 2024-05), referencia oficial BCV y conciliación automática R4 (Nov 2026).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold">Cumplimiento Comunitario</td>
+                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">44 inmuebles en atraso al inicio de gestión (Oct 2023); sin acciones judiciales ejecutadas.</td>
+                <td class="py-2.5 px-3 font-medium">Reducción a 25 inmuebles con ≥ 3 recibos (-43,18% al 13/12/2026), 2 juicios civiles activos y 51 inmuebles (67,11%) sin mora ≥ 3m.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Junta Anterior vs Composición Actual -->
+      
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Transición y Vigencia</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Junta Precedente vs. Estatus de la Junta Actual al 13 Dic 2026</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Situación reglamentaria previa a la Asamblea Ordinaria del 15 de diciembre de 2026 (Art. 18 LPH)</p>
+      </div>
+    </div>
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-semibold mb-3">Junta Anterior (Noviembre 2020 – Agosto 2023 • 32,7 meses)</h3>
+          <ul class="text-xs space-y-2 text-slate-700 dark:text-slate-300">
+            <li><span class="font-semibold">Referencia documental:</span> Nombramiento registrado el 18/11/2020; cierre entregado el 11/08/2023.</li>
+            <li><span class="font-semibold">Integración identificada:</span> Firma bancaria autorizada 2023 a nombre de <span class="font-semibold">Giannina Bruschi (PB-E2)</span>; administración externa ejercida por <span class="font-semibold">Asdrúbal Pulido</span>.</li>
+            <li><span class="font-semibold">Informe de cierre:</span> Suscrito de forma genérica como "La Junta de Condominio" (sin lista nominal).</li>
+            <li><span class="font-semibold">Pendientes dejados a la Junta entrante:</span> Cobranza legal contra morosos de larga data, reparación de fuga de agua en piscina, sistema contra incendios inoperativo y reprogramación de controles.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-semibold mb-3">Composición Electa 01 Dic 2025 — Estatus al 13 Dic 2026</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+                  <th class="py-2 px-2">Estatus</th>
+                  <th class="py-2 px-2">Integrante</th>
+                  <th class="py-2 px-2">Apto.</th>
+                  <th class="py-2 px-2">Vigencia / Cese</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="py-2 px-2 font-semibold text-emerald-600 dark:text-emerald-400">Presidente (Vigente)</td>
+                  <td class="py-2 px-2 font-semibold">Raimundo Antonio Bolívar Armas</td>
+                  <td class="py-2 px-2">G-6C</td>
+                  <td class="py-2 px-2">11 Ago 2023 – Vigente (40,1 m)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2 font-semibold text-emerald-600 dark:text-emerald-400">Principal (Vigente)</td>
+                  <td class="py-2 px-2 font-semibold">Edgar Alberto Quintero Uribe</td>
+                  <td class="py-2 px-2">PB-F7</td>
+                  <td class="py-2 px-2">11 Ago 2023 – Vigente (40,1 m)</td>
+                </tr>
+                <tr class="opacity-80">
+                  <td class="py-2 px-2 font-medium text-rose-600 dark:text-rose-400">Renuncia</td>
+                  <td class="py-2 px-2 font-medium">Néstor Hugo Vidaurre Bazorri</td>
+                  <td class="py-2 px-2">PB-B10</td>
+                  <td class="py-2 px-2 text-rose-600 dark:text-rose-400">15 Dic 2023 – 08 Dic 2026 (35,8 m)</td>
+                </tr>
+                <tr class="opacity-80">
+                  <td class="py-2 px-2 font-medium text-rose-600 dark:text-rose-400">Renuncia (Venta)</td>
+                  <td class="py-2 px-2 font-medium">Pablo César Pacheco Valentini</td>
+                  <td class="py-2 px-2">PB-B1</td>
+                  <td class="py-2 px-2 text-rose-600 dark:text-rose-400">01 Dic 2025 – 24 Ago 2026 (8,7 m)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3">Con 2 integrantes vigentes (ambos solventes y con 40,1 meses de continuidad), la Asamblea del 15/12/2026 permite recomponer el mínimo reglamentario de 3 principales y 3 suplentes (Art. 18 LPH) preservando la memoria institucional y los controles implantados.</p>
+        </div>
+      </section>
+
+      <!-- Fechas de Interés y Cronología -->
+      
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Cronología Documentada</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Fechas de Interés e Hitos de la Gestión Actual (2023–2026)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Asambleas, comunicados oficiales, inspecciones técnicas y cambios de composición</p>
+      </div>
+    </div>
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div id="timelineActual" class="relative border-l-2 border-blue-600/40 ml-3 space-y-5 pl-6"></div>
+      </section>
+    </div>
+
+    <!-- PESTAÑA 2: HISTORIA COMPLETA (2015–2026) -->
+    <div id="panelHistoria" class="hidden space-y-6">
+      
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Archivo Institucional (2015–2026)</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Historia Completa de las Juntas de Condominio</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Desde la aprobación del Reglamento (2015) y el Libro Notariado (2016) hasta la convocatoria actual</p>
+      </div>
+    </div>
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div id="timelineHistoria" class="relative border-l-2 border-blue-600/40 ml-3 space-y-5 pl-6"></div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-3">Cuadro Comparativo Histórico de Juntas Documentadas (2015–2026)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+                <th class="py-2.5 px-3">Período</th>
+                <th class="py-2.5 px-3 text-right">Duración</th>
+                <th class="py-2.5 px-3">Hito / Asamblea</th>
+                <th class="py-2.5 px-3">Integrantes Documentados</th>
+                <th class="py-2.5 px-3">Fuente Documental</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Nota de Fuentes -->
+    <footer class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+      <p class="font-semibold text-slate-800 dark:text-slate-200">Fuentes de Información Consultadas</p>
+      <p>1) Reglamento de Condominio (Julio 2015, Art. 1°: 3 Principales y 3 Suplentes) y Libro de Junta de Condominio (apertura Notaría Octava Baruta 12/09/2016; Acta 15/07/2016 y Acta 18/11/2020). 2) Auditoría de Control Interno 2022 (NISR 4400, CPC 53.681, 09/11/2023) e Informe Ene 2021–Jul 2023. 3) Registro de Asistencia Asambleas 15/12/2023 (59,18%) y 01/12/2025 (45,74%), Comunicado 2025-06 y Segunda Convocatoria 09/12/2026. 4) Cartas formales de renuncia: C. Hurtado (15/11/2023), R. Mendoza (17/12/2024), L. Sortino (26/02/2025), P. Pacheco (24/08/2026) y N. Vidaurre (carta 06/12/2026 / efecto 08/12/2026). 5) Informe Hidrogeológico Geonarf (29/07/2025), Informe Inspección Estructural Post-Sismo (Ing. N. Zambrano CIV 66.818, 15/07/2026), Informe Técnico Ascensores KOYO N.Y. (22/07/2026) y Ley de Propiedad Horizontal (Art. 18, 19, 20 y 24).</p>
+    </footer>
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+    
+    const historicalSeparatorPlugin = {
+      id: 'historicalSeparator',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.index === null || opts.index === undefined || opts.index < 0) return;
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        if (!x) return;
+        const p1 = x.getPixelForValue(opts.index);
+        const p2 = x.getPixelForValue(opts.index + 1);
+        const xPos = opts.isNumeric ? x.getPixelForValue(opts.index) : (p1 + p2) / 2;
+        if (isNaN(xPos)) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const label = opts.label || 'Inicio Gestión Actual (Ago–Sep 2023)';
+        ctx.font = 'bold 10.5px Inter, system-ui, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const px = Math.min(Math.max(xPos - tw / 2 - 8, chart.chartArea.left + 4), chart.chartArea.right - tw - 20);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(px, top + 4, tw + 16, 20, 4);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, px + 8, top + 14);
+        ctx.restore();
+      }
+    };
+    Chart.register(historicalSeparatorPlugin);
+
+
+    let activeTab = 'actual';
+    let currentPeriod = 'curr';
+    let selectedYear = 'none';
+    let charts = {};
+
+    const colorStyles = {
+      blue: 'border-l-4 border-blue-500 bg-blue-500/5 dark:bg-blue-500/10',
+      rose: 'border-l-4 border-rose-500 bg-rose-500/5 dark:bg-rose-500/10',
+      emerald: 'border-l-4 border-emerald-500 bg-emerald-500/5 dark:bg-emerald-500/10',
+      orange: 'border-l-4 border-orange-500 bg-orange-500/5 dark:bg-orange-500/10'
+    };
+    const textColors = {
+      blue: 'text-blue-600 dark:text-blue-400',
+      rose: 'text-rose-600 dark:text-rose-400',
+      emerald: 'text-emerald-600 dark:text-emerald-400',
+      orange: 'text-orange-600 dark:text-orange-400'
+    };
+
+    const boardsData = [
+      { label: 'Junta 2015–2016', months: 14.5, people: 1, era: 'hist_prev', years: ['2015','2016'] },
+      { label: 'Junta 2016–2020', months: 52.1, people: 4, era: 'hist_prev', years: ['2016','2017','2018','2019','2020'] },
+      { label: 'Junta 2020–2023', months: 32.7, people: 3, era: 'hist_prev', years: ['2020','2021','2022','2023'] },
+      { label: 'Gestión Actual (23–26)', months: 40.1, people: 11, era: 'curr', years: ['2023','2024','2025','2026'] }
+    ];
+
+    const membersData = [
+      { years: ['2023','2024','2025','2026'], name: 'Raimundo Antonio Bolívar Armas', apt: 'G-6C', start: 2023.61, end: 2026.96, months: 40.1, inLabel: '11 Ago 2023', outLabel: 'Vigente (Presidente)', status: 'Vigente', mode: 'vigente', source: 'Asambleas Ago 23, Dic 23 y Dic 25' },
+      { years: ['2023','2024','2025','2026'], name: 'Edgar Alberto Quintero Uribe', apt: 'PB-F7', start: 2023.61, end: 2026.96, months: 40.1, inLabel: '11 Ago 2023', outLabel: 'Vigente (Principal)', status: 'Vigente', mode: 'vigente', source: 'Asambleas Ago 23, Dic 23 y Dic 25' },
+      { years: ['2023','2024','2025','2026'], name: 'Néstor Hugo Vidaurre Bazorri', apt: 'PB-B10', start: 2023.95, end: 2026.94, redEnd: 2027.08, months: 35.8, inLabel: '15 Dic 2023', outLabel: '08 Dic 2026 (Renuncia)', status: 'Renuncia 08 Dic', mode: 'split', source: 'Carta renuncia 06/12/2026 (efecto 08/12/2026)' },
+      { years: ['2025','2026'], name: 'Pablo César Pacheco Valentini', apt: 'PB-B1', start: 2025.92, end: 2026.65, months: 8.7, inLabel: '01 Dic 2025', outLabel: '24 Ago 2026 (Renuncia — Venta)', status: 'Renuncia', mode: 'renuncia', source: 'Carta renuncia 24/08/2026 (venta inmueble)' },
+      { years: ['2023','2024','2025'], name: 'Ana Silvia González Urdaneta', apt: 'PB-D4', start: 2023.61, end: 2025.15, months: 18.2, inLabel: '11 Ago 2023', outLabel: 'Feb 2025 (Renuncia)', status: 'Renuncia', mode: 'renuncia', source: 'Informe Dic 2025 (Evolución Junta)' },
+      { years: ['2023','2024','2025'], name: 'Luis Antonio Sortino Rodríguez', apt: 'PH-D2', start: 2023.95, end: 2025.16, months: 14.4, inLabel: '15 Dic 2023', outLabel: '26 Feb 2025 (Renuncia — Venta)', status: 'Renuncia', mode: 'renuncia', source: 'Carta renuncia 26/02/2025 (venta inmueble)' },
+      { years: ['2023','2024'], name: 'Rommel Mendoza', apt: 'PH-F2', start: 2023.95, end: 2024.96, months: 12.1, inLabel: '15 Dic 2023', outLabel: '17 Dic 2024 (Renuncia)', status: 'Renuncia', mode: 'renuncia', source: 'Carta renuncia 17/12/2024' },
+      { years: ['2023'], name: 'Elías Fernández', apt: 'PH-A1', start: 2023.61, end: 2023.95, months: 4.1, inLabel: '11 Ago 2023', outLabel: '15 Dic 2023 (Salida)', status: 'Renuncia', mode: 'renuncia', source: 'Junta inicial / Reestruct. 15/12/2023' },
+      { years: ['2023'], name: 'Sandra Achikar', apt: 'PB-F5', start: 2023.61, end: 2023.95, months: 4.1, inLabel: '11 Ago 2023', outLabel: '15 Dic 2023 (Salida)', status: 'Renuncia', mode: 'renuncia', source: 'Junta inicial / Reestruct. 15/12/2023' },
+      { years: ['2023'], name: 'Johnny Betancourt', apt: 'PB-A1', start: 2023.61, end: 2023.95, months: 4.1, inLabel: '11 Ago 2023', outLabel: '15 Dic 2023 (Salida)', status: 'Renuncia', mode: 'renuncia', source: 'Junta inicial / Reestruct. 15/12/2023' },
+      { years: ['2023'], name: 'César Hurtado', apt: 'G-4A', start: 2023.61, end: 2023.87, months: 3.2, inLabel: '11 Ago 2023', outLabel: '15 Nov 2023 (Renuncia)', status: 'Renuncia', mode: 'renuncia', source: 'Carta renuncia 15/11/2023' }
+    ];
+
+    const milestonesActual = [
+      { year: '2023', date: '11 y 14 de agosto de 2023', title: 'Designación e Instalación de Junta Inicial', desc: 'Designación de 7 integrantes iniciales y reunión de instalación formal (14/08/2023).' },
+      { year: '2023', date: '09 y 30 de noviembre de 2023', title: 'Auditoría Independiente 2022 y Notariado de Libro de Actas', desc: 'Informe NISR 4400 (CPC 53.681) sobre control interno 2022 y apertura del Libro de Actas ante Notaría Novena de Baruta (30/11/2023). Renuncia de César Hurtado (15/11/2023).' },
+      { year: '2023', date: '15 de diciembre de 2023', title: 'Asamblea Extraordinaria — Reestructuración y Facultades (Quórum 59,18% • Unanimidad)', desc: 'Aprobación unánime (18,99% presente + 40,19% autorizaciones): reestructuración de Junta, facultades administrativas Art. 18 LPH, ratificación del Reglamento, normas de convivencia y mandato jurídico de cobranza.' },
+      { year: '2024', date: '08 Mar y 03 Abr 2024', title: 'Mejoras Operativas e Implementación de IGEMAS', desc: 'Regularización de vigilancia 24×48, reparación de fuga en piscina (Com. 2024-03), migración a plataforma web IGEMAS y cese de compensaciones sin soporte (Com. 2024-05).' },
+      { year: '2024', date: '17 de diciembre de 2024', title: 'Renuncia de Rommel Mendoza (PH-F2)', desc: 'Cese de funciones tras 12,1 meses de gestión documentada.' },
+      { year: '2025', date: 'Febrero y Julio 2025', title: 'Salidas de Integrantes y Estudio Hidrogeológico Positivo', desc: 'Renuncias de Luis Sortino (26/02, venta) y Ana Silvia González (Feb). El 29/07/2025 Geonarf Consultor confirma factibilidad de pozo profundo (80–100 m) en talud Norte.' },
+      { year: '2025', date: '01 de diciembre de 2025', title: 'Asamblea Extraordinaria — Ratificación de Gestión (Quórum 45,74% • Unanimidad)', desc: '35 votos a favor (35,45% presente + 10,29% poder): ratificación de gestión, elección Junta 2025–2026 (Raimundo Bolívar, Edgar Quintero, Néstor Vidaurre y Pablo Pacheco) y comité de pozo.' },
+      { year: '2026', date: '15 y 22 de julio de 2026', title: 'Inspección Estructural Post-Sismo y Certificación de Ascensores', desc: 'Tras el doblete sísmico del 24/06/2026, inspección estructural Nivel 1 ATC-20 (Ing. Nelson Zambrano CIV 66.818) y certificación de ascensores aptos para uso (KOYO N.Y., SENCAMER ASC-116).' },
+      { year: '2026', date: '24 Ago y 12 Nov 2026', title: 'Renuncia por Venta (PB-B1) y Cuenta R4 Automática', desc: 'Renuncia definitiva de Pablo Pacheco por venta de inmueble (24/08/2026) y habilitación de conciliación bancaria automática R4 (Com. 2026-01, 12/11/2026).' },
+      { year: '2026', date: '08 y 15 de diciembre de 2026', title: 'Renuncia (PB-B10) y Convocatoria a Asamblea Ordinaria', desc: 'Renuncia de Néstor Vidaurre tras 35,8 meses (efecto 08/12/2026). Segunda convocatoria (09/12/2026) para el 15/12/2026: rendición Art. 18 y 20 LPH, elección Junta 2026–2027, administrador y actualización del Reglamento.' }
+    ];
+
+    const milestonesHistoria = [
+      { year: '2015', date: 'Julio 2015', title: 'Aprobación del Reglamento de Condominio', desc: 'Estructura reglamentaria: 3 Principales y 3 Suplentes (propietarios solventes) y 7 Delegados de Torre.' },
+      { year: '2016', date: '15 Jul y 12 Sep 2016', title: 'Designación de Junta 2016–2017 y Apertura de Libro Notariado', desc: 'Cierre de gestión 2015–2016 (Luis Iglesias) y elección de Michael Rondón (PB-F3), Juan Carlos Osía (PB-D1), Adriana Padrón (PB-B2) y Régulo Coello (PB-C4). Libro abierto ante Notaría Octava de Baruta.' },
+      { year: '2020', date: '18 Nov 2020 – 11 Ago 2023', title: 'Junta Precedente (32,7 meses)', desc: 'Gestión durante pandemia con convocatorias fallidas por baja participación. Firma bancaria Giannina Bruschi (PB-E2); administración externa Asdrúbal Pulido.' },
+      { year: '2023', date: '11 Ago y 15 Dic 2023', title: 'Inicio y Reestructuración de la Gestión Actual', desc: 'Quórum de 59,18% (unanimidad): facultades administrativas Art. 18 LPH, auditoría 2022, digitalización IGEMAS y acciones judiciales.' },
+      { year: '2025', date: '01 de diciembre de 2025', title: 'Ratificación de Gestión (Quórum 45,74% • Unanimidad)', desc: 'Aprobación unánime de la rendición 2023–2025, comité de pozo y ratificación de la Junta Directiva.' },
+      { year: '2026', date: 'Jul – Dic 2026', title: 'Inspecciones Post-Sismo, Renuncias y Convocatoria 15 Dic 2026', desc: 'Certificación estructural y de ascensores (Jul 2026), cuenta R4 (Nov 2026), renuncias de P. Pacheco y N. Vidaurre y convocatoria para elección 2026–2027.' }
+    ];
+
+    const historyRows = [
+      { years: ['2015','2016'], period: 'May 2015 – Jul 2016', dur: '14,5 meses', event: 'Reglamento Jul 2015 / Gestión 2015–2016', members: 'Presidente saliente: Luis Iglesias', source: 'Reglamento Jul 2015 y Acta 15/07/2016' },
+      { years: ['2016','2017','2018','2019','2020'], period: 'Jul 2016 – Nov 2020', dur: '52,1 meses', event: 'Asamblea 15/07/2016 • Libro Notaría 12/09/2016', members: 'Michael Rondón (PB-F3), Juan Carlos Osía (PB-D1), Adriana Padrón (PB-B2), Régulo Coello (PB-C4)', source: 'Acta 15/07/2016 (Libro de Junta)' },
+      { years: ['2020','2021','2022','2023'], period: 'Nov 2020 – Ago 2023', dur: '32,7 meses', event: 'Nombramiento 18/11/2020 • Cierre 11/08/2023', members: 'Firma bancaria: Giannina Bruschi (PB-E2); Admin.: Asdrúbal Pulido', source: 'Acta 18/11/2020 e Informe 2021–2023' },
+      { years: ['2023','2024','2025','2026'], period: 'Ago 2023 – Dic 2026', dur: '40,1 meses', event: 'Asambleas 15/12/2023 (59,18%), 01/12/2025 (45,74%) y Conv. 15/12/2026', members: '11 personas en el período • Vigentes (2): Raimundo Bolívar, Edgar Quintero • Salidas (9): C. Hurtado, E. Fernández, S. Achikar, J. Betancourt, R. Mendoza, L. Sortino, A. González, P. Pacheco (24/08/26), N. Vidaurre (08/12/26)', source: 'Actas 2023–2025 y Cartas de Renuncia' }
+    ];
+
+    function getKPIs() {
+      if (selectedYear !== 'none') {
+        const y = selectedYear;
+        const mYear = membersData.filter(m => m.years.includes(y));
+        const bYear = boardsData.filter(b => b.years.includes(y));
+        const activeCount = y === '2026' ? '2 vigentes al cierre' : y === '2025' ? '4 electos Dic 2025' : y === '2024' ? '5 activos / 1 renuncia' : y === '2023' ? '10 personas en transición' : 'Gestión histórica';
+        return [
+          { label: `Año Seleccionado: ${y}`, value: `${bYear.length} junta(s)`, sub: bYear.map(b => b.label).join(' / ') || 'Sin registro nominal', color: 'blue' },
+          { label: 'Inmuebles Representados', value: '76 aptos', sub: '100,00% alícuotas • 7 torres', color: 'orange' },
+          { label: 'Personas en Junta', value: mYear.length ? `${mYear.length} personas` : `${bYear.reduce((a,b)=>a+b.people,0)} doc.`, sub: activeCount, color: 'emerald' },
+          { label: 'Duración Promedio Junta', value: bYear.length ? `${(bYear.reduce((a,b)=>a+b.months,0)/bYear.length).toFixed(1).replace('.',',')} meses` : '—', sub: 'Duración del mandato activo ese año', color: 'blue' },
+          { label: 'Salidas / Renuncias', value: y === '2026' ? '2 renuncias' : y === '2025' ? '2 salidas' : y === '2024' ? '1 renuncia' : y === '2023' ? '4 salidas' : 'Sin registro', sub: y === '2026' ? 'P. Pacheco (24/08) y N. Vidaurre (08/12)' : 'Respaldadas en cartas y actas', color: 'rose' }
+        ];
+      }
+      if (currentPeriod === 'hist_prev') {
+        return [
+          { label: 'Juntas Previas Documentadas', value: '3 juntas', sub: '2015–2016 | 2016–2020 | 2020–2023', color: 'emerald' },
+          { label: 'Duración Promedio Juntas', value: '33,1 meses', sub: '2,76 años por junta (rango: 14,5 a 52,1 m)', color: 'blue' },
+          { label: 'Inmuebles del Conjunto', value: '76 aptos', sub: 'Reglamento 2015: 3 Principales y 3 Suplentes', color: 'orange' },
+          { label: 'Personas Documentadas', value: '6 personas', sub: 'Identificadas nominalmente en actas 2015–2023', color: 'emerald' },
+          { label: 'Soportes Sin Validez (2022)', value: '57,0%', sub: 'Auditoría NISR 4400 • Convocatorias fallidas 21–23', color: 'rose' }
+        ];
+      }
+      if (currentPeriod === 'y2026') {
+        return [
+          { label: 'Ejercicio Analizado', value: 'Año 2026', sub: 'Ene – 13 Dic 2026 (Asamblea 15 Dic 2026)', color: 'blue' },
+          { label: 'Inmuebles Administrados', value: '76 aptos', sub: '51 aptos sin mora ≥ 3m (67,11%)', color: 'orange' },
+          { label: 'Integrantes en 2026', value: '4 personas', sub: '2 vigentes hoy (R. Bolívar, E. Quintero)', color: 'emerald' },
+          { label: 'Permanencia Prom. (Equipo 26)', value: '31,2 meses', sub: 'Inspección post-sismo + certificación ascensores', color: 'blue' },
+          { label: 'Renuncias en 2026', value: '2 renuncias', sub: 'P. Pacheco (24 Ago) y N. Vidaurre (08 Dic)', color: 'rose' }
+        ];
+      }
+      if (currentPeriod === 'total') {
+        return [
+          { label: 'Total Juntas (2015–2026)', value: '4 juntas', sub: '11 años documentados (May 2015 – Dic 2026)', color: 'emerald' },
+          { label: 'Duración Promedio de Juntas', value: '34,9 meses', sub: '2,91 años promedio por junta', color: 'blue' },
+          { label: 'Inmuebles Representados', value: '76 aptos', sub: 'Quórum gestión actual: 59,18% (23) y 45,74% (25)', color: 'orange' },
+          { label: 'Personas en Juntas (15–26)', value: '17 personas', sub: '6 documentadas (2015–2023) + 11 (2023–2026)', color: 'emerald' },
+          { label: 'Rotación Gestión Actual', value: '9 salidas', sub: 'Permanencia prom.: 16,8 meses • 2 vigentes Dic 26', color: 'rose' }
+        ];
+      }
+      return [
+        { label: 'Duración Gestión Actual', value: '40,1 meses', sub: '11 Ago 2023 – 13 Dic 2026 (3,34 años)', color: 'blue' },
+        { label: 'Inmuebles Administrados', value: '76 aptos', sub: 'Quórum unánime: 59,18% (2023) y 45,74% (2025)', color: 'orange' },
+        { label: 'Personas en esta Gestión', value: '11 personas', sub: '2 vigentes hoy • 12 comunicados formales', color: 'emerald' },
+        { label: 'Permanencia Prom. / Integrante', value: '16,8 meses', sub: 'Vigentes actuales acumulan 40,1 meses c/u', color: 'blue' },
+        { label: 'Salidas / Renuncias (23–26)', value: '9 salidas', sub: 'Últimas: P. Pacheco (24 Ago) y N. Vidaurre (08 Dic)', color: 'rose' }
+      ];
+    }
+
+    function destroyChart(k) { if (charts[k]) charts[k].destroy(); }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      let bSlice = boardsData, sepIdx = 2;
+      if (selectedYear !== 'none') {
+        bSlice = boardsData.filter(b => b.years.includes(selectedYear));
+        sepIdx = bSlice.findIndex(b => b.era === 'curr') > 0 ? bSlice.findIndex(b => b.era === 'curr') - 1 : -1;
+      } else if (currentPeriod === 'hist_prev') {
+        bSlice = boardsData.filter(b => b.era === 'hist_prev');
+        sepIdx = -1;
+      }
+
+      const avgDur = +(bSlice.reduce((a, b) => a + b.months, 0) / Math.max(bSlice.length, 1)).toFixed(1);
+      document.getElementById('boardDurSub').textContent = `Promedio del conjunto mostrado: ${avgDur.toFixed(1).replace('.',',')} meses (${(avgDur/12).toFixed(2).replace('.',',')} años)`;
+
+      destroyChart('dur');
+      charts.dur = new Chart(document.getElementById('boardsDurationChart'), {
+        data: {
+          labels: bSlice.map(b => b.label),
+          datasets: [
+            {
+              type: 'bar', label: 'Duración de la Junta (meses)', data: bSlice.map(b => b.months),
+              backgroundColor: bSlice.map(b => b.era === 'curr' ? 'rgba(16, 185, 129, 0.85)' : 'rgba(100, 116, 139, 0.72)'),
+              borderRadius: 6, barPercentage: 0.52,
+              datalabels: { anchor: 'end', align: 'top', color: textColor, font: { size: 11, weight: 'bold' }, formatter: v => `${v.toFixed(1).replace('.',',')} m` }
+            },
+            {
+              type: 'line', label: `Promedio (${avgDur.toFixed(1).replace('.',',')} meses)`, data: bSlice.map(() => avgDur),
+              borderColor: '#3b82f6', borderWidth: 2.5, borderDash: [6, 4], pointRadius: 0, datalabels: { display: false }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } }, historicalSeparator: { index: sepIdx, label: 'Inicio Gestión Actual (Ago 2023)' } },
+          scales: { x: { ticks: { color: textColor, font: { size: 10.5 } }, grid: { display: false } }, y: { beginAtZero: true, max: 62, title: { display: true, text: 'Meses de Duración', color: textColor }, ticks: { color: textColor }, grid: { color: gridColor } } }
+        }
+      });
+
+      destroyChart('count');
+      charts.count = new Chart(document.getElementById('membersCountChart'), {
+        data: {
+          labels: ['Junta 15–16', 'Junta 16–20', 'Junta 20–23', 'Asam. Dic 23', 'Asam. Dic 25', 'Cierre Dic 26'],
+          datasets: [
+            {
+              type: 'bar', label: 'Personas documentadas / participantes', data: [1, 4, 3, 7, 4, 2],
+              backgroundColor: ['#64748b', '#64748b', '#64748b', '#10b981', '#10b981', '#f59e0b'],
+              borderRadius: 6, yAxisID: 'y',
+              datalabels: { anchor: 'end', align: 'bottom', color: '#ffffff', font: { size: 11, weight: 'bold' }, formatter: v => `${v}` }
+            },
+            {
+              type: 'line', label: 'Quórum de Asamblea (% alícuotas)', data: [null, null, null, 59.18, 45.74, null],
+              borderColor: '#3b82f6', backgroundColor: '#3b82f6', borderWidth: 3, pointRadius: 6, spanGaps: true, yAxisID: 'y1',
+              datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] !== null, anchor: 'end', align: 'top', offset: 6, color: isDark ? '#93c5fd' : '#1d4ed8', font: { size: 11, weight: 'bold' }, formatter: v => `${v.toFixed(2).replace('.',',')}%` }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } }, historicalSeparator: { index: 2, label: 'Inicio Gestión Actual (Ago 2023)' } },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 10.5 } }, grid: { display: false } },
+            y: { position: 'left', beginAtZero: true, max: 10, title: { display: true, text: 'Personas en Junta', color: textColor }, ticks: { color: textColor, stepSize: 2 }, grid: { color: gridColor } },
+            y1: { position: 'right', beginAtZero: true, max: 80, title: { display: true, text: 'Quórum Asamblea (%)', color: textColor }, ticks: { color: textColor, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      const showGantt = !(currentPeriod === 'hist_prev' || ['2016','2020','2021','2022'].includes(selectedYear));
+      document.getElementById('ganttSection').classList.toggle('hidden', !showGantt);
+      if (showGantt) {
+        let filteredM = membersData;
+        if (selectedYear !== 'none') filteredM = membersData.filter(m => m.years.includes(selectedYear));
+        else if (currentPeriod === 'y2026') filteredM = membersData.filter(m => m.years.includes('2026'));
+
+        const greenData = filteredM.map(m => (m.mode === 'vigente' || m.mode === 'split') ? [m.start, m.end] : null);
+        const redData = filteredM.map(m => m.mode === 'renuncia' ? [m.start, m.end] : m.mode === 'split' ? [m.end, m.redEnd] : null);
+
+        destroyChart('gantt');
+        charts.gantt = new Chart(document.getElementById('membersGanttChart'), {
+          type: 'bar',
+          data: {
+            labels: filteredM.map(m => `${m.name} (${m.apt})`),
+            datasets: [
+              {
+                label: 'Activo / Vigente', data: greenData, backgroundColor: '#10b981', borderRadius: 5, barPercentage: 0.65, grouped: false,
+                datalabels: {
+                  display: (ctx) => greenData[ctx.dataIndex] !== null, color: '#ffffff', font: { size: 10, weight: 'bold' },
+                  formatter: (_, ctx) => filteredM[ctx.dataIndex].mode === 'split' ? 'Activo hasta 08 Dic 26 (35,8 m)' : `Vigente (${filteredM[ctx.dataIndex].months.toFixed(1).replace('.',',')} m)`,
+                  anchor: 'center', align: 'center'
+                }
+              },
+              {
+                label: 'Renuncia / Salida', data: redData, backgroundColor: '#f43f5e', borderRadius: 5, barPercentage: 0.65, grouped: false, minBarLength: 24,
+                datalabels: {
+                  display: (ctx) => redData[ctx.dataIndex] !== null,
+                  color: (ctx) => filteredM[ctx.dataIndex].mode === 'split' ? (isDark ? '#fda4af' : '#be123c') : '#ffffff',
+                  font: { size: 9.5, weight: 'bold' },
+                  formatter: (_, ctx) => filteredM[ctx.dataIndex].mode === 'split' ? '08 Dic' : `${filteredM[ctx.dataIndex].outLabel.split(' (')[0]} (${filteredM[ctx.dataIndex].months.toFixed(1).replace('.',',')} m)`,
+                  anchor: (ctx) => filteredM[ctx.dataIndex].mode === 'split' ? 'end' : 'center',
+                  align: (ctx) => filteredM[ctx.dataIndex].mode === 'split' ? 'right' : 'center',
+                  offset: 4
+                }
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 56 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (ctx) => { const m = filteredM[ctx.dataIndex]; return m.mode === 'split' ? `Activo (verde): ${m.inLabel} – 08 Dic 2026 | Renuncia (rojo): desde 08 Dic 2026` : `${m.inLabel} → ${m.outLabel} (${m.months.toFixed(1).replace('.',',')} meses)`; } } }
+            },
+            scales: {
+              x: { min: (currentPeriod === 'y2026' || selectedYear === '2026') ? 2025.8 : 2023.4, max: 2027.25, ticks: { color: textColor, stepSize: 0.5, callback: v => v % 1 === 0 ? v : `${Math.floor(v)}-Jul` }, grid: { color: gridColor } },
+              y: { stacked: false, ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+
+        document.getElementById('membersTableBody').innerHTML = filteredM.map(m => {
+          const badge = m.mode === 'vigente' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td class="py-2.5 px-3 font-medium">${m.name}</td>
+              <td class="py-2.5 px-3">${m.apt}</td>
+              <td class="py-2.5 px-3">${m.inLabel}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badge}">${m.outLabel}</span></td>
+              <td class="py-2.5 px-3 text-right font-semibold">${m.months.toFixed(1).replace('.',',')} meses</td>
+              <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${m.source}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTimelines() {
+      let msA = milestonesActual;
+      if (selectedYear !== 'none') msA = milestonesActual.filter(m => m.year === selectedYear);
+      else if (currentPeriod === 'y2026') msA = milestonesActual.filter(m => m.year === '2026');
+      document.getElementById('timelineActual').innerHTML = (msA.length ? msA : [{ date: selectedYear, title: 'Sin hitos de gestión actual en este año', desc: 'Consulte la pestaña Historia de las Juntas (2015–2026).' }]).map(m => `
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-blue-600 ring-4 ring-white dark:ring-slate-900"></span>
+          <span class="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">${m.date}</span>
+          <h4 class="text-sm font-semibold mt-0.5">${m.title}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${m.desc}</p>
+        </div>
+      `).join('');
+
+      let msH = milestonesHistoria;
+      if (selectedYear !== 'none') msH = milestonesHistoria.filter(m => m.year === selectedYear);
+      else if (currentPeriod === 'hist_prev') msH = milestonesHistoria.filter(m => ['2015','2016','2020'].includes(m.year));
+      document.getElementById('timelineHistoria').innerHTML = (msH.length ? msH : milestonesHistoria).map(m => `
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-blue-600 ring-4 ring-white dark:ring-slate-900"></span>
+          <span class="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">${m.date}</span>
+          <h4 class="text-sm font-semibold mt-0.5">${m.title}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${m.desc}</p>
+        </div>
+      `).join('');
+
+      let hRows = historyRows;
+      if (selectedYear !== 'none') hRows = historyRows.filter(r => r.years.includes(selectedYear));
+      else if (currentPeriod === 'hist_prev') hRows = historyRows.slice(0, 3);
+      document.getElementById('historyTableBody').innerHTML = hRows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2.5 px-3 font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">${r.period}</td>
+          <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${r.dur}</td>
+          <td class="py-2.5 px-3 font-medium">${r.event}</td>
+          <td class="py-2.5 px-3">${r.members}</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">${r.source}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncUI() {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === activeTab;
+        b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on);
+        b.classList.toggle('text-slate-600', !on); b.classList.toggle('dark:text-slate-300', !on);
+      });
+      document.querySelectorAll('.period-btn').forEach(b => {
+        const on = selectedYear === 'none' && b.dataset.period === currentPeriod;
+        b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-slate-100', !on); b.classList.toggle('dark:bg-slate-800', !on);
+        b.classList.toggle('text-slate-700', !on); b.classList.toggle('dark:text-slate-300', !on);
+      });
+      document.getElementById('kpiContainer').innerHTML = getKPIs().map(k => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${colorStyles[k.color]} rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide ${textColors[k.color]}">${k.label}</p>
+          <p class="text-xl font-bold mt-1 text-slate-900 dark:text-white">${k.value}</p>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">${k.sub}</p>
+        </div>
+      `).join('');
+      renderCharts();
+      renderTimelines();
+      document.getElementById('panelActual').classList.toggle('hidden', activeTab !== 'actual');
+      document.getElementById('panelHistoria').classList.toggle('hidden', activeTab !== 'historia');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { activeTab = btn.dataset.tab; syncUI(); }));
+    document.querySelectorAll('.period-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentPeriod = btn.dataset.period; selectedYear = 'none'; document.getElementById('yearFilter').value = 'none';
+      activeTab = (currentPeriod === 'hist_prev' || currentPeriod === 'total') ? 'historia' : 'actual'; syncUI();
+    }));
+    document.getElementById('yearFilter').addEventListener('change', (e) => {
+      selectedYear = e.target.value;
+      if (['2016','2020','2021','2022'].includes(selectedYear)) activeTab = 'historia';
+      else if (selectedYear !== 'none') activeTab = 'actual';
+      syncUI();
+    });
+    document.getElementById('themeToggle').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); syncUI(); });
+    syncUI();
+  </script>
+</body>
+</html>

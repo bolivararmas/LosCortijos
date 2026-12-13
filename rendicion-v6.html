@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Los Cortijos de Loma Linda | INFORME DE GESTIÓN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Encabezado -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">RIF J-40619737-8</span>
+          <span>•</span>
+          <span>Cierre contable: 31 de octubre de 2026</span>
+          <span>•</span>
+          <span>Recibos y proveedores IGEMAS: 13 de diciembre de 2026</span>
+          <span>•</span>
+          <span>Promedios Mensuales y Totales en USD</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">Los Cortijos de Loma Linda | Junta de Condominio</h1>
+        <p class="text-base font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">INFORME DE GESTIÓN</p>
+      </div>
+      <button id="themeToggle" class="self-start lg:self-center px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-800">
+        Tema Claro / Oscuro
+      </button>
+    </header>
+
+    
+    <!-- Selector Global Unificado de Períodos + Filtro por Año -->
+    <section class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Período:</span>
+        <button data-period="hist_prev" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Histórico – gestión actual</button>
+        <span class="h-5 w-px bg-amber-500/80 mx-1" title="Separador: Histórico previo vs. Gestión Actual (Ago–Sep 2023)"></span>
+        <button data-period="curr" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white">Gestión actual (2023 – presente)</button>
+        <button data-period="y2026" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Año 2026</button>
+        <button data-period="total" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Total (Histórico – Actualidad)</button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <label for="yearFilter" class="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filtrar por año:</label>
+        <select id="yearFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="none">Sin filtro anual</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2016">2016</option>
+        </select>
+      </div>
+    </section>
+
+
+    <!-- SECCIÓN: INDICADORES CLAVE DE GESTIÓN FINANCIERA -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4" id="kpiContainer"></section>
+
+    <!-- SECCIÓN: EJECUCIÓN DEL PRESUPUESTO ANUAL 2026 (PLANTEADO EN DIC 2025 VS. EJECUTADO) -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Control Presupuestario 2026</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Presupuesto Anual 2026 (Planteado en Asamblea Dic 2025) vs. Ejecución Real</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Techo anual planteado: 70.000,20 USD (5.833,35 USD/mes) • Ejecutado 12m (Nov 25–Oct 26): 67.349,16 USD (96,21% • ahorro -2.651,04 USD)</p>
+      </div>
+    </div>
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-blue-500 rounded-xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase text-blue-600 dark:text-blue-400">Presupuesto Anual 2026 Planteado</p>
+        <p class="text-xl font-bold mt-1">70.000,20 USD</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Promedio mensual: 5.833,35 USD/m (Asamblea Dic 2025)</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-emerald-500 rounded-xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Ejecutado 12m (Nov 25–Oct 26)</p>
+        <p class="text-xl font-bold mt-1">67.349,16 USD <span class="text-sm font-semibold text-emerald-500">(96,21%)</span></p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Prom: 5.612,43 USD/m • Ahorro neto: -2.651,04 USD</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-emerald-500 rounded-xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Ejecutado Año 2026 (Ene–Oct, 10m)</p>
+        <p class="text-xl font-bold mt-1">54.760,94 USD <span class="text-sm font-semibold text-emerald-500">(93,88%)</span></p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">vs. 58.333,50 USD prorrateado • Ahorro: -3.572,56 USD</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-orange-500 rounded-xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase text-orange-600 dark:text-orange-400">Obras Absorbidas Sin Cuota Especial</p>
+        <p class="text-xl font-bold mt-1">6.137,58 USD</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Recup. Edificio (3.646,06), CCTV (1.301,52), Liq. (690) y Aguin. (500)</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Gráfico A: Presupuesto 2026 Planteado vs Ejecutado por las 7 Partidas -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-semibold">Presupuesto 2026 Planteado vs. Ejecutado por Partida</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="b26ModeSub">Las 7 partidas aprobadas en Dic 2025 vs. 12m ejecutados (USD)</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-xs">
+            <button id="b26MonthlyBtn" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium">Prom. Mensual</button>
+            <button id="b26AnnualBtn" class="px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium">Total Anual</button>
+          </div>
+        </div>
+        <div class="h-80"><canvas id="budget2026CatChart"></canvas></div>
+      </div>
+
+      <!-- Gráfico B: Desviación Mensual vs Presupuesto Promedio 2026 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-semibold" id="budgetDevTitle">Desviación Mensual vs. Presupuesto Promedio 2026 (5.833,35 USD/m)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Verde: ahorro mensual bajo presupuesto • Rojo: meses con obras o liquidación</p>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium" id="budgetDevBadge">7/12 meses bajo pres.</span>
+        </div>
+        <div class="h-80"><canvas id="budgetDeviationChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Tabla de Respaldo: Ejecución Presupuestaria 2026 (Totales y Promedios Mensuales) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <h3 class="text-sm font-semibold mb-3">Cuadro de Ejecución del Presupuesto 2026 (Planteado en Asamblea Dic 2025 vs. Ejecutado 12m Nov 25–Oct 26)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+              <th class="py-2 px-3">Partida Presupuestaria 2026</th>
+              <th class="py-2 px-3 text-right">Pres. Mensual</th>
+              <th class="py-2 px-3 text-right">Ejec. Prom./Mes</th>
+              <th class="py-2 px-3 text-right">Pres. Anual 2026</th>
+              <th class="py-2 px-3 text-right">Ejecutado 12m</th>
+              <th class="py-2 px-3 text-right">Variación (USD)</th>
+              <th class="py-2 px-3 text-right">% Ejec.</th>
+            </tr>
+          </thead>
+          <tbody id="budget2026TableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">*Nota de clasificación: Administración y Legal ejecutado absorbió póliza de seguros nueva (963,43 USD), comisiones bancarias (1.287,75 USD), gastos operativos (2.473,52 USD) y defensa judicial extraordinaria. La actualización CCTV (1.301,52 USD) se contabilizó en Vigilancia y Seguridad, explicando el ahorro en Equipos y Sistemas (-3.716,67 USD).</p>
+    </section>
+
+    <!-- SECCIÓN: GASTO OPERATIVO MENSUAL VS. INGRESOS (SIN PRESUPUESTO) -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Flujo Operativo Mensual</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Gasto Operativo Mensual (Barras) vs. Ingresos Mensuales (Línea)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativa mensual sin línea de presupuesto • Incluye serie histórica 2022–2026 con separador de inicio de gestión en vista Total</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-sm font-semibold" id="opexChartTitle">Gasto Operativo Mensual (Barras) vs. Ingresos Mensuales (Línea)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="opexChartSub">Cifras mensuales en USD • Conmutable entre facturación neta y recaudo efectivo estimado al 71,01%</p>
+        </div>
+        <div id="incomeToggleBox" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-xs">
+          <button id="incNeto" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium">Línea: Facturación Neta</button>
+          <button id="incRecaudo" class="px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium">Línea: Recaudo Est. (71,01%)</button>
+        </div>
+      </div>
+      <div class="h-96"><canvas id="opexIncomeChart"></canvas></div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3" id="opexChartNote"></p>
+    </section>
+
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <h3 class="text-sm font-semibold mb-1">Evolución Mensual del Gasto por Categoría Operativa (Líneas)</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Haga clic en cualquier categoría de la leyenda para aislar o comparar (USD/mes)</p>
+      <div class="h-80"><canvas id="categoryLinesChart"></canvas></div>
+    </section>
+
+    <!-- SECCIÓN: DESGLOSE DETALLADO POR PARTIDA Y COMPARATIVA INTERANUAL -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Estructura y Eficiencia del Gasto</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Distribución Detallada por Partida (Promedio Mensual) y Comparativa Interanual</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Desglose granular de 18 rubros específicos (promedio mensual USD/mes y %) + variación interanual 2024–2025 vs. 2025–2026</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="mb-4">
+        <h3 class="text-sm font-semibold" id="granularTitle">Distribución Detallada de Gastos por Partida — Promedio Mensual (USD/mes y %)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400" id="granularSub">18 rubros específicos • Promedio bruto: 6.372,43 USD/mes (Total 12m: 76.469,16 USD)</p>
+      </div>
+      <div class="h-[540px]"><canvas id="granularChart"></canvas></div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3" id="granularNote"></p>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-1">Comparativa Promedio Mensual: 2024–2025 vs. 2025–2026</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Ahorros notables en Agua/Cisternas (-42,86%), Piscina (-13,39%) y Jardinería (-3,40%)</p>
+        <div class="h-80"><canvas id="yoyChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex flex-col">
+        <h3 class="text-sm font-semibold mb-1">Trazabilidad de Proveedores IGEMAS (Top 15 Extracto A–M)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Promedio mensual (32m) y acumulado histórico al 13/12/2026 (extracto A–M: 114.951,39 USD)</p>
+        <div class="overflow-x-auto flex-1 max-h-80 overflow-y-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Proveedor / Rubro</th>
+                <th class="py-2 px-2 text-right">Prom./Mes</th>
+                <th class="py-2 px-2 text-right">Acum. 32m</th>
+              </tr>
+            </thead>
+            <tbody id="providersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: IMPACTO EN EL PROPIETARIO — RECIBO POR TIPOLOGÍA -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-orange-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Impacto por Inmueble</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Evolución del Monto Promedio del Recibo por Tipo de Apartamento</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Promedio Etapa Inicial (2023–2025), serie mensual Nov 2025–Oct 2026 y recibo Noviembre 2026 (sin intereses de mora)</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+      <div class="h-80"><canvas id="tipologyLinesChart"></canvas></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+              <th class="py-2 px-3">Tipología de Apartamento</th>
+              <th class="py-2 px-3 text-right">Cant. Aptos</th>
+              <th class="py-2 px-3">Alícuota</th>
+              <th class="py-2 px-3 text-right">Prom. 2023–2025</th>
+              <th class="py-2 px-3 text-right">Prom. 2025–2026</th>
+              <th class="py-2 px-3 text-right">Recibo Nov 2026*</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tr><td class="py-2 px-3 font-medium">Pequeño (85 m²) — Torres G</td><td class="py-2 px-3 text-right font-semibold text-orange-500">30</td><td class="py-2 px-3">0,989% – 1,001%</td><td class="py-2 px-3 text-right">47,11 USD/m</td><td class="py-2 px-3 text-right font-semibold">65,84 USD/m</td><td class="py-2 px-3 text-right font-semibold text-blue-600 dark:text-blue-400">80,76 USD</td></tr>
+            <tr><td class="py-2 px-3 font-medium">Estándar (118–131 m²) — PH A–F</td><td class="py-2 px-3 text-right font-semibold text-orange-500">14</td><td class="py-2 px-3">1,390% – 1,546%</td><td class="py-2 px-3 text-right">69,49 USD/m</td><td class="py-2 px-3 text-right font-semibold">90,82 USD/m</td><td class="py-2 px-3 text-right font-semibold text-blue-600 dark:text-blue-400">113,79 USD</td></tr>
+            <tr><td class="py-2 px-3 font-medium">Grande (125–128 m²) — PB A–F</td><td class="py-2 px-3 text-right font-semibold text-orange-500">25</td><td class="py-2 px-3">1,479% – 1,510%</td><td class="py-2 px-3 text-right">70,73 USD/m</td><td class="py-2 px-3 text-right font-semibold">93,57 USD/m</td><td class="py-2 px-3 text-right font-semibold text-blue-600 dark:text-blue-400">115,43 USD</td></tr>
+            <tr><td class="py-2 px-3 font-medium">Grande Plus (140–144 m²) — PB A,B,C,F</td><td class="py-2 px-3 text-right font-semibold text-orange-500">6</td><td class="py-2 px-3">1,660% – 1,702%</td><td class="py-2 px-3 text-right">79,57 USD/m</td><td class="py-2 px-3 text-right font-semibold">104,57 USD/m</td><td class="py-2 px-3 text-right font-semibold text-blue-600 dark:text-blue-400">129,08 USD</td></tr>
+            <tr><td class="py-2 px-3 font-medium">Especial (214 m²) — PH-F3</td><td class="py-2 px-3 text-right font-semibold text-orange-500">1</td><td class="py-2 px-3">2,522%</td><td class="py-2 px-3 text-right">119,38 USD/m</td><td class="py-2 px-3 text-right font-semibold">151,55 USD/m</td><td class="py-2 px-3 text-right font-semibold text-blue-600 dark:text-blue-400">191,40 USD</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: PROYECCIÓN PRESUPUESTO ANUAL Y MENSUAL 2027 -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Planificación Financiera 2027</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Proyección de Presupuesto Anual y Mensual 2027 (Base Tarifas Octubre 2026)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Incluye totales anuales proyectados, promedios mensuales, comparativa histórica 2022–2027 y escenarios de sensibilidad</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Tarifas recurrentes vigentes desde octubre 2026: Vigilancia (1.707,48 USD/m), Limpieza (819,00 USD/m), Jardinería (615,90 USD/m) y Administración (380,00 USD/m)</p>
+        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-xs font-medium">
+          <button data-scen="1.00" class="scen-btn px-2.5 py-1 rounded bg-emerald-600 text-white">Base Oct 2026 (0%)</button>
+          <button data-scen="1.10" class="scen-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-300">Ajuste +10%</button>
+          <button data-scen="1.15" class="scen-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-300">Ajuste +15%</button>
+        </div>
+      </div>
+
+      <div id="budgetSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+        <div>
+          <h3 class="text-sm font-semibold mb-1">Evolución Presupuesto Promedio vs. Gasto Real (2022–2027)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Separador de inicio de gestión actual (Sep 2023) y % de ejecución</p>
+          <div class="h-96"><canvas id="budgetVsActualChart"></canvas></div>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold mb-1">Composición del Presupuesto 2027 por Partida (USD/mes y %)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Actualizado según escenario seleccionado (0%, +10% o +15%)</p>
+          <div class="h-96"><canvas id="budget2027Chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pt-2 border-t border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+              <th class="py-2 px-3">Partida Presupuestaria 2027</th>
+              <th class="py-2 px-3">Criterio de Base</th>
+              <th class="py-2 px-3 text-right">Promedio Mensual (USD)</th>
+              <th class="py-2 px-3 text-right">Total Anual 2027 (USD)</th>
+              <th class="py-2 px-3 text-right">Prom. / Inmueble</th>
+              <th class="py-2 px-3 text-right">% Part.</th>
+            </tr>
+          </thead>
+          <tbody id="budgetTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Nota de Fuentes -->
+    <footer class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+      <p class="font-semibold text-slate-800 dark:text-slate-200">Fuentes de Información Consultadas</p>
+      <p>1) Informe de Gestión Económica y Rendición de Cuentas — Asamblea Diciembre 2026 (36 partidas contables IGEMAS cerradas al 31/10/2026 y comparativa Nov 24–Oct 25 vs. Nov 25–Oct 26). 2) Informe de Gestión Sep 2023–Nov 2025 (Estimación de Presupuesto Anual 2026 de 70.000,20 USD en 7 partidas y resultados de Etapa Inicial 26m). 3) Auditoría de Gastos Comunes Año 2022 (NISR 4400, CPC 53.681, 09/11/2023: 12 meses 2022). 4) Reportes IGEMAS al 13/12/2026 ("Deuda_General.xls" y "Cuentas por Pagar — Proveedores" extracto A–M) y Panel Cohorte Miranda al 05/12/2026 (tasa recaudo 71,01%).</p>
+    </footer>
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+    
+    const historicalSeparatorPlugin = {
+      id: 'historicalSeparator',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.index === null || opts.index === undefined || opts.index < 0) return;
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        if (!x) return;
+        const p1 = x.getPixelForValue(opts.index);
+        const p2 = x.getPixelForValue(opts.index + 1);
+        const xPos = opts.isNumeric ? x.getPixelForValue(opts.index) : (p1 + p2) / 2;
+        if (isNaN(xPos)) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const label = opts.label || 'Inicio Gestión Actual (Ago–Sep 2023)';
+        ctx.font = 'bold 10.5px Inter, system-ui, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const px = Math.min(Math.max(xPos - tw / 2 - 8, chart.chartArea.left + 4), chart.chartArea.right - tw - 20);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(px, top + 4, tw + 16, 20, 4);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, px + 8, top + 14);
+        ctx.restore();
+      }
+    };
+    Chart.register(historicalSeparatorPlugin);
+
+
+    const fmtUSD = v => v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    const fmtNum = v => v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPct = v => v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+    const colorStyles = {
+      blue: 'border-l-4 border-blue-500 bg-blue-500/5 dark:bg-blue-500/10',
+      rose: 'border-l-4 border-rose-500 bg-rose-500/5 dark:bg-rose-500/10',
+      emerald: 'border-l-4 border-emerald-500 bg-emerald-500/5 dark:bg-emerald-500/10',
+      orange: 'border-l-4 border-orange-500 bg-orange-500/5 dark:bg-orange-500/10'
+    };
+    const textColors = {
+      blue: 'text-blue-600 dark:text-blue-400',
+      rose: 'text-rose-600 dark:text-rose-400',
+      emerald: 'text-emerald-600 dark:text-emerald-400',
+      orange: 'text-orange-600 dark:text-orange-400'
+    };
+
+    const months12 = ['Nov 25', 'Dic 25', 'Ene 26', 'Feb 26', 'Mar 26', 'Abr 26', 'May 26', 'Jun 26', 'Jul 26', 'Ago 26', 'Sep 26', 'Oct 26'];
+    const catsMonthly = {
+      'Mantenimiento General e Insumos': [2057.54, 1258.74, 1435.76, 1200.21, 1870.30, 1583.06, 2856.24, 2889.25, 950.61, 1364.26, 1171.29, 2339.05],
+      'Vigilancia y Seguridad': [1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1301.52, 1929.00],
+      'Administración, Legal y Seguros': [1395.04, 1315.71, 584.55, 1511.37, 1081.70, 872.97, 1154.56, 660.53, 823.14, 1016.05, 641.98, 810.55],
+      'Fondo de Reserva (15%)': [851.78, 790.16, 662.48, 671.02, 726.60, 653.13, 887.73, 794.04, 586.01, 634.95, 655.07, 871.71],
+      'Nómina y Beneficios': [520.57, 889.92, 671.07, 220.57, 220.57, 220.57, 220.57, 245.00, 395.00, 245.00, 935.00, 245.00],
+      'Servicios Públicos (Agua/Luz)': [366.83, 464.83, 386.59, 196.20, 332.89, 339.02, 348.26, 160.27, 399.41, 269.16, 280.31, 450.76],
+      'Sistemas (IGEMAS)': [37.03, 37.03, 37.03, 43.60, 37.03, 37.03, 37.03, 37.03, 37.03, 37.03, 37.03, 37.03]
+    };
+    const subtotalGC = [6530.31, 6057.91, 5079.00, 5144.49, 5570.61, 5007.30, 6805.91, 6087.64, 4492.72, 4867.97, 5022.20, 6683.10];
+    const totalNeto  = [7063.14, 6727.56, 5702.35, 5738.19, 6125.90, 5708.56, 7433.87, 6842.30, 5071.80, 5414.49, 5617.93, 7223.31];
+    const recaudoEst = totalNeto.map(v => +(v * 0.7101).toFixed(2));
+
+    const months2022 = ['Ene 22', 'Feb 22', 'Mar 22', 'Abr 22', 'May 22', 'Jun 22', 'Jul 22', 'Ago 22', 'Sep 22', 'Oct 22', 'Nov 22', 'Dic 22'];
+    const gastos2022 = [4574.24, 5380.31, 6754.90, 4254.37, 2849.19, 3759.41, 5643.27, 4055.20, 3082.36, 7261.08, 4121.82, 4141.95];
+    const recaud2022 = [5929.43, 3339.90, 5124.97, 4874.25, 5280.35, 3009.68, 3225.09, 5372.14, 4109.86, 2645.46, 6095.64, 4606.46];
+
+    // Exact 7-category 2026 Budget (Asamblea Dic 2025) vs Executed (12m Nov 25–Oct 26 and 10m Ene–Oct 26)
+    const budget2026Cats = [
+      { name: 'Vigilancia y Seguridad', pm: 1404.00, pa: 16848.00, e12: 16245.72, e10: 13642.68 },
+      { name: 'Mantenimiento General', pm: 2100.00, pa: 25200.00, e12: 20976.31, e10: 17660.03 },
+      { name: 'Servicios Públicos', pm: 632.50, pa: 7590.00, e12: 3994.53, e10: 3162.87 },
+      { name: 'Administración y Legal*', pm: 593.40, pa: 7120.80, e12: 11868.15, e10: 9157.40 },
+      { name: 'Equipos y Sistemas (IGEMAS)', pm: 347.30, pa: 4167.60, e12: 450.93, e10: 376.87 },
+      { name: 'Nómina y Beneficios', pm: 193.70, pa: 2324.40, e12: 5028.84, e10: 3618.35 },
+      { name: 'Fondo Reserva / Obras Men.', pm: 562.45, pa: 6749.40, e12: 8784.68, e10: 7142.74 }
+    ];
+
+    const granularMonthly26 = [
+      { name: 'Vigilancia Privada (1001)', usd: 1042.29 },
+      { name: 'ASOMALINDA Partes Iguales (1301)', usd: 760.00 },
+      { name: 'Fondo de Reserva 15% (1400)', usd: 732.06 },
+      { name: 'Servicio de Jardinería (1102)', usd: 482.99 },
+      { name: 'Nómina, Beneficios y Liquidación', usd: 419.07 },
+      { name: 'Limpieza e Insumos (1104 + 1211)', usd: 368.63 },
+      { name: 'Asesoría Legal (1120)', usd: 343.75 },
+      { name: 'CCTV Vigilancia (1003)', usd: 311.52 },
+      { name: 'Recuperación Edificio (1109)', usd: 303.84 },
+      { name: 'Administración e IGEMAS (1122 + 1124)', usd: 267.24 },
+      { name: 'Agua: Hidrocapital, Cisternas, Botellones', usd: 241.31 },
+      { name: 'Piscina y Químicos (1106 + 1113)', usd: 236.25 },
+      { name: 'Gastos Varios Operativos (1121)', usd: 206.13 },
+      { name: 'Reparaciones, Materiales y Oficina*', usd: 166.09 },
+      { name: 'Electricidad — Corpoelec (1118)', usd: 154.07 },
+      { name: 'Ascensores y Portón (1100 + 1101)', usd: 149.60 },
+      { name: 'Comisiones Bancarias (1303)', usd: 107.31 },
+      { name: 'Seguros (1105)', usd: 80.29 }
+    ];
+
+    const granularMonthly2022 = [
+      { name: 'Fondo de Reserva 30% (2022)', usd: 1072.68 },
+      { name: 'Mantenimientos Mayores (2022)', usd: 655.00 },
+      { name: 'Servicios Públicos y Cisternas', usd: 502.17 },
+      { name: 'ASOMALINDA (2022)', usd: 458.91 },
+      { name: 'Seguridad y CCTV (2022)', usd: 446.51 },
+      { name: 'Piscina y Químicos (2022)', usd: 294.17 },
+      { name: 'Portón Estacionamiento (2022)', usd: 216.25 },
+      { name: 'Limpieza e Insumos (2022)', usd: 193.33 },
+      { name: 'Administración y Comisiones', usd: 165.50 },
+      { name: 'Jardinería (2022)', usd: 150.00 },
+      { name: 'Iluminación (2022)', usd: 145.58 },
+      { name: 'RRHH y Nómina (2022)', usd: 144.50 },
+      { name: 'Ascensores (2022)', usd: 112.50 },
+      { name: 'Reparaciones, Ferretería y Otros', usd: 91.17 }
+    ];
+
+    const granularMonthlyInit = [
+      { name: 'Vigilancia Privada', usd: 903.85 },
+      { name: 'Mantenimiento Infraestructura y Equipos', usd: 684.00 },
+      { name: 'ASOMALINDA (Urb.)', usd: 490.00 },
+      { name: 'Jardinería y Paisajismo', usd: 415.38 },
+      { name: 'Cisternas de Agua', usd: 382.00 },
+      { name: 'Insumos de Limpieza y Dotación', usd: 290.00 },
+      { name: 'Honorarios Administración', usd: 245.00 },
+      { name: 'Honorarios Legales', usd: 220.00 },
+      { name: 'Insumos de Piscina', usd: 120.00 },
+      { name: 'Ascensores', usd: 110.00 },
+      { name: 'Materiales Eléctricos', usd: 95.00 }
+    ];
+
+    const yoyData = [
+      { label: 'Vigilancia', prev: 990.00, curr: 1042.29 },
+      { label: 'Jardinería', prev: 500.00, curr: 482.99 },
+      { label: 'Nómina', prev: 314.45, curr: 419.07 },
+      { label: 'Limpieza', prev: 290.79, curr: 368.63 },
+      { label: 'Legal', prev: 250.00, curr: 343.75 },
+      { label: 'CCTV', prev: 194.96, curr: 311.52 },
+      { label: 'Recup. Edif.', prev: 0.00, curr: 303.84 },
+      { label: 'Admin./IGEM.', prev: 235.03, curr: 267.25 },
+      { label: 'Piscina', prev: 272.77, curr: 236.25 },
+      { label: 'Agua/Cist.', prev: 381.65, curr: 218.06 },
+      { label: 'Corpoelec', prev: 146.60, curr: 154.07 },
+      { label: 'Ascensores', prev: 80.00, curr: 123.77 },
+      { label: 'Seguros', prev: 0.00, curr: 80.29 },
+      { label: 'Estudio Pozo', prev: 115.60, curr: 0.00 }
+    ];
+
+    const providersTop15 = [{"name": "ASOMALINDA", "usd": 23863.65, "monthly": 745.74}, {"name": "MANTENIMIENTO DE JARDINES", "usd": 14850.0, "monthly": 464.06}, {"name": "ASESORIA JURIDICA CONDOMINIAL", "usd": 10467.0, "monthly": 327.09}, {"name": "HIDROCAPITAL", "usd": 7440.53, "monthly": 232.52}, {"name": "ALQUILER SISTEMA CCTV", "usd": 6500.11, "monthly": 203.13}, {"name": "MANTENIMIENTO DE PISCINA", "usd": 5623.2, "monthly": 175.72}, {"name": "CORPOELEC", "usd": 5000.75, "monthly": 156.27}, {"name": "MANTENIMIENTO Y RECUPERACION EDIFICIO", "usd": 4987.6, "monthly": 155.86}, {"name": "INSUMOS PARA LIMPIEZA", "usd": 3550.98, "monthly": 110.97}, {"name": "HAISIG EMPRESA VIGILANCIA", "usd": 3424.28, "monthly": 107.01}, {"name": "COMISIONES BANCARIAS", "usd": 2813.67, "monthly": 87.93}, {"name": "HISPANA DE SEGUROS", "usd": 2742.43, "monthly": 85.7}, {"name": "MANTENIMIENTO ASCENSORES", "usd": 2596.24, "monthly": 81.13}, {"name": "LAMPARAS Y BOMBILLOS", "usd": 1915.2, "monthly": 59.85}, {"name": "MANO OBRA TRABAJOS VARIOS", "usd": 1841.0, "monthly": 57.53}];
+    const totalProvidersAM = 114951.39;
+
+    const budget2027Base = [
+      { name: 'Vigilancia Privada (1001)', base: 'Tarifa vigente Oct 2026', monthly: 1707.48 },
+      { name: 'Servicio Limpieza Áreas Comunes (1104)', base: 'Tarifa vigente Oct 2026', monthly: 819.00 },
+      { name: 'Servicio de Jardinería (1102)', base: 'Tarifa vigente Oct 2026', monthly: 615.90 },
+      { name: 'Ascensores, Portón e Insumos Mant.', base: 'Promedio 25–26 + insumos limpieza', monthly: 400.00 },
+      { name: 'Servicio de Administración (1122)', base: 'Tarifa vigente Oct 2026', monthly: 380.00 },
+      { name: 'Servicios Públicos (Hidrocapital, Corpoelec, Agua)', base: 'Promedio ejecutado 25–26', monthly: 332.88 },
+      { name: 'Asesoría Legal Ordinaria (1120)', base: 'Honorario mensual vigente', monthly: 300.00 },
+      { name: 'Previsión Mantenimiento Preventivo / Obras Menores', base: 'Provisión conservación infraestructura', monthly: 300.00 },
+      { name: 'Nómina, Beneficios y Provisión Aguinaldos', base: 'Base 245,00 USD + 1/12 aguinaldos', monthly: 286.67 },
+      { name: 'Piscina y Químicos (1106 + 1113)', base: 'Promedio ejecutado 25–26', monthly: 236.25 },
+      { name: 'CCTV Vigilancia (1003)', base: 'Tarifa mensual vigente', monthly: 221.52 },
+      { name: 'Seguros y Comisiones Bancarias (1105 + 1303)', base: 'Promedio anualizado 25–26', monthly: 187.60 },
+      { name: 'Sistema IGEMAS (1124)', base: 'Tarifa mensual vigente', monthly: 37.03 }
+    ];
+
+    let currentPeriod = 'curr';
+    let selectedYear = 'none';
+    let incomeMode = 'neto';
+    let b26View = 'monthly';
+    let budgetFactor = 1.00;
+    let charts = {};
+
+    function getEffectiveMode() {
+      if (selectedYear === '2026') return 'y2026';
+      if (selectedYear === '2022' || ['2016','2020','2021'].includes(selectedYear)) return 'hist_prev';
+      if (selectedYear === '2024' || selectedYear === '2025') return 'init_year';
+      if (selectedYear === '2023') return 'y2023';
+      return currentPeriod;
+    }
+
+    function getKPIs() {
+      const m = getEffectiveMode();
+      if (m === 'hist_prev') {
+        return [
+          { label: 'Período Histórico (Auditado)', value: '12 meses (2022)', sub: 'Auditoría NISR 4400 (CPC 53.681)', color: 'blue' },
+          { label: 'Inmuebles Facturados', value: '76 aptos', sub: 'Gasto prom./inmueble: 61,27 USD/mes', color: 'orange' },
+          { label: 'Presupuesto Anual 2022', value: 'Sin presupuesto', sub: 'Hallazgo Auditoría 2022: ausencia de presupuesto', color: 'rose' },
+          { label: 'Gasto Promedio / Total 2022', value: '4.656,51 USD/m', sub: 'Total anual 2022: 55.878,10 USD', color: 'emerald' },
+          { label: 'Recaudación Prom. / Total', value: '4.467,77 USD/m', sub: 'Total anual 2022: 53.613,23 USD', color: 'emerald' },
+          { label: 'Déficit 2022 (Prom. / Total)', value: '-188,74 USD/m', sub: 'Déficit total 2022: -2.264,87 USD', color: 'rose' }
+        ];
+      }
+      if (m === 'y2026') {
+        return [
+          { label: 'Período Analizado', value: '10 meses (2026)', sub: 'Ene – Oct 2026 (cierre contable IGEMAS)', color: 'blue' },
+          { label: 'Inmuebles Facturados', value: '76 aptos', sub: 'Cuota promedio: 80,10 USD/inmueble/mes', color: 'orange' },
+          { label: 'Presupuesto 2026 (Anual/Mes)', value: '5.833,35 USD/m', sub: 'Anual: 70.000,20 USD • Ejec. 10m: 93,88%', color: 'blue' },
+          { label: 'Gasto Común Prom. / Total', value: '5.476,09 USD/m', sub: 'Total 10m: 54.760,94 USD (ahorro -3.572,56)', color: 'emerald' },
+          { label: 'Facturación Neta Prom. / Tot.', value: '6.087,87 USD/m', sub: 'Total 10m: 60.878,70 USD', color: 'emerald' },
+          { label: 'Brecha Mensual Recaudo', value: '1.764,87 USD/m', sub: '28,99% brecha (tasa IGEMAS 71,01%)', color: 'rose' }
+        ];
+      }
+      if (m === 'init_year' || m === 'y2023') {
+        return [
+          { label: `Año ${selectedYear} (Etapa Inicial)`, value: '26 meses (23–25)', sub: 'Informe Sep 2023 – Oct 2025', color: 'blue' },
+          { label: 'Inmuebles Administrados', value: '76 aptos', sub: 'Cuota prom.: 62,26 USD/apt (0,56 USD/m²)', color: 'orange' },
+          { label: 'Presupuesto 2024–2025', value: '5.000,00 USD/m', sub: 'Anual: 60.000,00 USD • Ejecución: 94,67%', color: 'blue' },
+          { label: 'Egreso Prom. / Total 26m', value: '4.733,30 USD/m', sub: 'Total 26m: 123.065,67 USD', color: 'emerald' },
+          { label: 'Ingreso Prom. / Total 26m', value: '4.785,79 USD/m', sub: 'Total 26m: 124.430,46 USD (+1.364,79 sup.)', color: 'emerald' },
+          { label: 'CxC Cierre Etapa Inicial', value: '47.451,65 USD', sub: '41 aptos en atraso al cierre Oct 2025', color: 'rose' }
+        ];
+      }
+      if (m === 'total') {
+        return [
+          { label: 'Total Histórico – Actualidad', value: '50 meses', sub: 'Año 2022 (12m) + Gestión Actual (38m)', color: 'blue' },
+          { label: 'Inmuebles del Conjunto', value: '76 aptos', sub: 'Cuota promedio 50m: 66,50 USD/inmueble/mes', color: 'orange' },
+          { label: 'Presupuesto Prom. (38m Act.)', value: '5.263,16 USD/m', sub: 'Ejec. 38m: 95,21% (Pres. 26: 70.000,20 USD)', color: 'blue' },
+          { label: 'Gasto Prom. / Total 50m', value: '4.925,86 USD/m', sub: 'Total 50m: 246.292,93 USD', color: 'emerald' },
+          { label: 'Ingreso / Facturación 50m', value: '5.054,26 USD/m', sub: 'Total 50m: 252.713,09 USD', color: 'emerald' },
+          { label: 'Brecha Recaudo (05 Dic 26)', value: '28,99%', sub: 'Tasa de recaudo IGEMAS: 71,01%', color: 'rose' }
+        ];
+      }
+      return [
+        { label: 'Gestión Actual (2023–2026)', value: '38 meses', sub: 'Sep 2023 – Oct 2026 (últ. 12m en detalle)', color: 'blue' },
+        { label: 'Inmuebles Facturados', value: '76 aptos', sub: 'Prom. 12m: 81,87 USD/apt (38m: 68,94 USD)', color: 'orange' },
+        { label: 'Presupuesto 2026 Planteado', value: '5.833,35 USD/m', sub: 'Total anual: 70.000,20 USD • Ejec. 12m: 96,21%', color: 'blue' },
+        { label: 'Gasto Común (Prom. / 12m)', value: '5.612,43 USD/m', sub: 'Total 12m: 67.349,16 USD (ahorro -2.651,04)', color: 'emerald' },
+        { label: 'Facturación Neta (12m)', value: '6.222,45 USD/m', sub: 'Total 12m: 74.669,40 USD (38m: 199.099,86)', color: 'emerald' },
+        { label: 'Brecha Mensual Recaudo', value: '1.803,89 USD/m', sub: 'Total 12m est.: 21.646,66 USD (tasa 71,01%)', color: 'rose' }
+      ];
+    }
+
+    function destroyChart(k) { if (charts[k]) charts[k].destroy(); }
+
+    function renderBudget2026Section() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      const m = getEffectiveMode();
+      const use10 = m === 'y2026';
+
+      const labels = budget2026Cats.map(c => c.name);
+      const presArr = budget2026Cats.map(c => b26View === 'monthly' ? c.pm : (use10 ? +(c.pm * 10).toFixed(2) : c.pa));
+      const execArr = budget2026Cats.map(c => {
+        if (b26View === 'monthly') return use10 ? +(c.e10 / 10).toFixed(2) : +(c.e12 / 12).toFixed(2);
+        return use10 ? c.e10 : c.e12;
+      });
+      document.getElementById('b26ModeSub').textContent = b26View === 'monthly'
+        ? (use10 ? 'Promedio mensual 2026 (Ene–Oct 10m) vs. Presupuesto mensual planteado' : 'Promedio mensual 12m (Nov 25–Oct 26) vs. Presupuesto mensual planteado')
+        : (use10 ? 'Total 10m 2026 (54.760,94 USD) vs. Presupuesto prorrateado 10m (58.333,50 USD)' : 'Total 12m (67.349,16 USD) vs. Presupuesto Anual 2026 planteado (70.000,20 USD)');
+
+      destroyChart('b26Cat');
+      charts.b26Cat = new Chart(document.getElementById('budget2026CatChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: b26View === 'monthly' ? 'Presupuesto 2026 (USD/m)' : (use10 ? 'Presupuesto 10m (USD)' : 'Presupuesto Anual 2026 (USD)'), data: presArr, backgroundColor: 'rgba(59, 130, 246, 0.78)', borderRadius: 4, datalabels: { display: false } },
+            {
+              label: b26View === 'monthly' ? 'Ejecutado Prom. (USD/m)' : (use10 ? 'Ejecutado 10m (USD)' : 'Ejecutado 12m (USD)'), data: execArr,
+              backgroundColor: execArr.map((v, i) => v <= presArr[i] ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.80)'), borderRadius: 4,
+              datalabels: { anchor: 'end', align: 'top', color: textColor, font: { size: 9, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 10.5 } } } },
+          scales: { x: { ticks: { color: textColor, font: { size: 9.5 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') }, grid: { color: gridColor } } }
+        }
+      });
+
+      // Table 2026 Budget Execution
+      let sumPm = 0, sumEm = 0, sumPa = 0, sumEa = 0;
+      const rowsHtml = budget2026Cats.map(c => {
+        const pTotal = use10 ? +(c.pm * 10).toFixed(2) : c.pa;
+        const eTotal = use10 ? c.e10 : c.e12;
+        const eMens  = use10 ? +(c.e10 / 10).toFixed(2) : +(c.e12 / 12).toFixed(2);
+        const varUsd = +(eTotal - pTotal).toFixed(2);
+        const pct    = (eTotal / pTotal) * 100;
+        sumPm += c.pm; sumEm += eMens; sumPa += pTotal; sumEa += eTotal;
+        const vCls = varUsd <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-2 px-3 font-medium">${c.name}</td>
+            <td class="py-2 px-3 text-right">${fmtUSD(c.pm)}</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmtUSD(eMens)}</td>
+            <td class="py-2 px-3 text-right">${fmtUSD(pTotal)}</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmtUSD(eTotal)}</td>
+            <td class="py-2 px-3 text-right font-semibold ${vCls}">${varUsd > 0 ? '+' : ''}${fmtUSD(varUsd)}</td>
+            <td class="py-2 px-3 text-right font-semibold ${vCls}">${fmtPct(pct)}</td>
+          </tr>
+        `;
+      }).join('');
+      const totVar = +(sumEa - sumPa).toFixed(2);
+      document.getElementById('budget2026TableBody').innerHTML = rowsHtml + `
+        <tr class="bg-emerald-500/10 font-bold">
+          <td class="py-2.5 px-3">TOTAL GASTOS COMUNES (${use10 ? '10m Ene–Oct 26' : '12m Nov 25–Oct 26'})</td>
+          <td class="py-2.5 px-3 text-right">${fmtUSD(sumPm)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(sumEa / (use10 ? 10 : 12))}</td>
+          <td class="py-2.5 px-3 text-right">${fmtUSD(sumPa)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(sumEa)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(totVar)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtPct((sumEa / sumPa) * 100)}</td>
+        </tr>
+      `;
+
+      // Chart B: Monthly Deviation vs Budget 2026
+      const presRef = 5833.35;
+      let devLabels, devVals, devTitle, devBadge;
+      if (m === 'hist_prev') {
+        const avg22 = 4656.51;
+        devLabels = months2022;
+        devVals = gastos2022.map(v => +(v - avg22).toFixed(2));
+        devTitle = 'Desviación Mensual 2022 vs. Promedio Anual (4.656,51 USD/m)';
+        devBadge = 'Sin presupuesto 2022 • Alta volatilidad';
+      } else if (m === 'y2026') {
+        devLabels = months12.slice(2);
+        devVals = subtotalGC.slice(2).map(v => +(v - presRef).toFixed(2));
+        devTitle = 'Desviación Mensual Año 2026 vs. Presupuesto Promedio (5.833,35 USD/m)';
+        devBadge = '7/10 meses bajo pres. • Ahorro: -357,26 USD/m';
+      } else {
+        devLabels = months12;
+        devVals = subtotalGC.map(v => +(v - presRef).toFixed(2));
+        devTitle = 'Desviación Mensual (Nov 25–Oct 26) vs. Presupuesto Promedio (5.833,35 USD/m)';
+        devBadge = '7/12 meses bajo pres. • Ahorro: -220,92 USD/m';
+      }
+      document.getElementById('budgetDevTitle').textContent = devTitle;
+      document.getElementById('budgetDevBadge').textContent = devBadge;
+
+      destroyChart('budgetDev');
+      charts.budgetDev = new Chart(document.getElementById('budgetDeviationChart'), {
+        type: 'bar',
+        data: { labels: devLabels, datasets: [{ label: 'Desviación vs. Presupuesto (USD)', data: devVals, backgroundColor: devVals.map(v => v <= 0 ? 'rgba(16, 185, 129, 0.82)' : 'rgba(244, 63, 94, 0.80)'), borderRadius: 4 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20, bottom: 16 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: (ctx) => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+              align: (ctx) => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'top' : 'bottom',
+              color: (ctx) => ctx.dataset.data[ctx.dataIndex] <= 0 ? (isDark ? '#6ee7b7' : '#047857') : (isDark ? '#fda4af' : '#be123c'),
+              font: { size: 9, weight: 'bold' },
+              formatter: v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString('es-VE')
+            }
+          },
+          scales: { x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }, y: { suggestedMin: -1800, suggestedMax: 1600, ticks: { color: textColor, callback: v => (v > 0 ? '+' : '') + v.toLocaleString('es-VE') }, grid: { color: gridColor } } }
+        }
+      });
+    }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      const m = getEffectiveMode();
+      const toggleBox = document.getElementById('incomeToggleBox');
+
+      renderBudget2026Section();
+
+      // OpEx vs Income Chart (NO budget line)
+      destroyChart('opex');
+      if (m === 'hist_prev') {
+        toggleBox.classList.add('hidden');
+        document.getElementById('opexChartTitle').textContent = 'Histórico Previo (Año 2022 Auditado): Gastos Mensuales vs. Recaudaciones (USD)';
+        document.getElementById('opexChartSub').textContent = 'Total 2022: 55.878,10 USD gastos (4.656,51/m) vs. 53.613,23 USD recaudaciones (4.467,77/m)';
+        document.getElementById('opexChartNote').textContent = 'Fuente: Auditoría NISR 4400 (CPC 53.681). Déficit acumulado 2022: -2.264,87 USD (-188,74 USD/mes).';
+        charts.opex = new Chart(document.getElementById('opexIncomeChart'), {
+          data: {
+            labels: months2022,
+            datasets: [
+              { type: 'bar', label: 'Gasto Mensual 2022 (USD)', data: gastos2022, backgroundColor: 'rgba(100, 116, 139, 0.78)', borderRadius: 5, datalabels: { anchor: 'end', align: 'bottom', color: '#ffffff', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } },
+              { type: 'line', label: 'Recaudación Mensual 2022 (USD)', data: recaud2022, borderColor: '#3b82f6', backgroundColor: '#3b82f6', borderWidth: 3, pointRadius: 4, tension: 0.25, datalabels: { anchor: 'end', align: 'top', color: isDark ? '#93c5fd' : '#1d4ed8', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { beginAtZero: true, max: 8500, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } } }
+        });
+      } else if (m === 'y2026') {
+        toggleBox.classList.remove('hidden');
+        document.getElementById('opexChartTitle').textContent = 'Año 2026 (Ene–Oct 2026): Gasto Operativo Mensual (Barras) vs. Ingresos (Línea)';
+        document.getElementById('opexChartSub').textContent = 'Total 10m: 54.760,94 USD gasto común (5.476,09/m) vs. 60.878,70 USD facturación neta (6.087,87/m)';
+        document.getElementById('opexChartNote').textContent = 'Tasa de recaudo IGEMAS al 05/12/2026: 71,01% (recaudo promedio estimado 2026: 4.323,00 USD/mes).';
+        const incSlice = (incomeMode === 'neto' ? totalNeto : recaudoEst).slice(2);
+        charts.opex = new Chart(document.getElementById('opexIncomeChart'), {
+          data: {
+            labels: months12.slice(2),
+            datasets: [
+              { type: 'bar', label: 'Gasto Operativo Mensual (USD)', data: subtotalGC.slice(2), backgroundColor: 'rgba(16, 185, 129, 0.82)', borderRadius: 5, datalabels: { anchor: 'end', align: 'bottom', color: '#ffffff', font: { size: 10, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } },
+              { type: 'line', label: incomeMode === 'neto' ? 'Facturación Neta Mensual (USD)' : 'Recaudo Efectivo Est. 71,01% (USD)', data: incSlice, borderColor: '#3b82f6', backgroundColor: '#3b82f6', borderWidth: 3, pointRadius: 4, tension: 0.25, datalabels: { anchor: 'end', align: 'top', offset: 4, color: isDark ? '#93c5fd' : '#1d4ed8', font: { size: 10, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { beginAtZero: true, max: 8500, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } } }
+        });
+      } else if (m === 'total') {
+        toggleBox.classList.add('hidden');
+        document.getElementById('opexChartTitle').textContent = 'Total (Histórico 2022 – Actualidad Oct 2026): Gasto Mensual vs. Ingresos (USD)';
+        document.getElementById('opexChartSub').textContent = 'Total 50m: 246.292,93 USD gastos (4.925,86/m) vs. 252.713,09 USD ingresos/facturación (5.054,26/m)';
+        document.getElementById('opexChartNote').textContent = 'Separador visual marca el inicio de la Gestión Actual (Sep 2023).';
+        charts.opex = new Chart(document.getElementById('opexIncomeChart'), {
+          data: {
+            labels: [...months2022, 'Ago 23', 'Prom 23–25', ...months12],
+            datasets: [
+              { type: 'bar', label: 'Gasto Mensual (USD)', data: [...gastos2022, 3792.18, 4733.30, ...subtotalGC], backgroundColor: (ctx) => ctx.dataIndex <= 12 ? 'rgba(100, 116, 139, 0.72)' : 'rgba(16, 185, 129, 0.82)', borderRadius: 4, datalabels: { display: false } },
+              { type: 'line', label: 'Recaudación 2022 / Ingresos y Facturación Neta 23–26 (USD)', data: [...recaud2022, 3792.18, 4785.79, ...totalNeto], borderColor: '#3b82f6', backgroundColor: '#3b82f6', borderWidth: 2.6, pointRadius: 3, tension: 0.25, datalabels: { display: (ctx) => [0, 9, 13, 25].includes(ctx.dataIndex), anchor: 'end', align: 'top', color: isDark ? '#93c5fd' : '#1d4ed8', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, layout: { padding: { top: 32 } },
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } }, historicalSeparator: { index: 12, label: 'Inicio Gestión Actual (Sep 2023)' } },
+            scales: { x: { ticks: { color: textColor, font: { size: 9.5 } }, grid: { display: false } }, y: { beginAtZero: true, max: 8500, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } }
+          }
+        });
+      } else {
+        toggleBox.classList.remove('hidden');
+        document.getElementById('opexChartTitle').textContent = 'Gestión Actual (2023 – Presente): Gasto Operativo Mensual (Barras) vs. Ingresos (Línea)';
+        document.getElementById('opexChartSub').textContent = 'Últimos 12m: 67.349,16 USD gastos comunes (5.612,43/m) vs. 74.669,40 USD facturación neta (6.222,45/m) • Total 38m: 190.414,83 USD gastos';
+        document.getElementById('opexChartNote').textContent = 'Conmute la línea para contrastar la facturación neta frente al recaudo efectivo estimado (71,01% IGEMAS al 05/12/2026).';
+        const incSeries = incomeMode === 'neto' ? [4785.79, ...totalNeto] : [4785.79, ...recaudoEst];
+        charts.opex = new Chart(document.getElementById('opexIncomeChart'), {
+          data: {
+            labels: ['Prom 23–25 (26m)', ...months12],
+            datasets: [
+              { type: 'bar', label: 'Gasto Operativo Mensual (USD)', data: [4733.30, ...subtotalGC], backgroundColor: (ctx) => ctx.dataIndex === 0 ? 'rgba(59, 130, 246, 0.72)' : 'rgba(16, 185, 129, 0.82)', borderRadius: 5, datalabels: { anchor: 'end', align: 'bottom', color: '#ffffff', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } },
+              { type: 'line', label: incomeMode === 'neto' ? 'Ingresos / Facturación Neta Mensual (USD)' : 'Recaudo Efectivo Est. 71,01% (USD)', data: incSeries, borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 3, pointRadius: 4, tension: 0.25, datalabels: { anchor: 'end', align: 'top', offset: 4, color: isDark ? '#fcd34d' : '#b45309', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }, y: { beginAtZero: true, max: 8500, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } } }
+        });
+      }
+
+      // Granular Chart (Monthly Average + %)
+      destroyChart('granular');
+      let gItems = granularMonthly26, gTotal = 6372.43, gMax = 1250;
+      if (m === 'hist_prev') {
+        gItems = granularMonthly2022; gTotal = 4648.27; gMax = 1250;
+        document.getElementById('granularTitle').textContent = 'Distribución Histórica (2022 Auditado) — Promedio Mensual por Partida (USD/mes y %)';
+        document.getElementById('granularSub').textContent = 'Promedio mensual 2022: 4.648,27 USD/mes (Total auditado: 55.779,28 USD)';
+        document.getElementById('granularNote').textContent = 'Fuente: Auditoría de Gastos Comunes 2022 (NISR 4400).';
+      } else if (m === 'init_year' || m === 'y2023') {
+        gItems = granularMonthlyInit; gTotal = gItems.reduce((a, b) => a + b.usd, 0); gMax = 1100;
+        document.getElementById('granularTitle').textContent = 'Distribución Etapa Inicial (2023–2025) — Promedio Mensual por Partida (USD/mes y %)';
+        document.getElementById('granularSub').textContent = 'Promedios mensuales registrados en Informe Diciembre 2025 (Total egresos 26m: 123.065,67 USD)';
+        document.getElementById('granularNote').textContent = 'Fuente: Informe de Gestión Sep 2023 – Nov 2025.';
+      } else {
+        document.getElementById('granularTitle').textContent = 'Distribución Detallada de Gastos por Partida — Promedio Mensual (USD/mes y %)';
+        document.getElementById('granularSub').textContent = '18 rubros específicos (Nov 2025–Oct 2026) • Promedio bruto: 6.372,43 USD/mes (Total 12m: 76.469,16 USD)';
+        document.getElementById('granularNote').textContent = '*Reparaciones, Materiales y Oficina (166,09 USD/mes • 2,61% • 1.993,08 USD/año) agrupa partidas menores: Mano de Obra (56,67), Compras Menores (39,08), Ferretería (16,68), Mat. Electricidad (15,07), Reparaciones (15,00), Donaciones (14,17), Oficina (6,34), Plomería (1,72) e Impresiones (1,37 USD/mes).';
+      }
+
+      charts.granular = new Chart(document.getElementById('granularChart'), {
+        type: 'bar',
+        data: { labels: gItems.map(g => g.name), datasets: [{ label: 'Promedio Mensual (USD/mes)', data: gItems.map(g => g.usd), backgroundColor: gItems.map((_, i) => i < 3 ? '#10b981' : i < 10 ? '#3b82f6' : '#64748b'), borderRadius: 5 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 165 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'right', color: textColor, font: { size: 10.5, weight: 'bold' }, formatter: v => `${fmtNum(v)} USD/m (${((v / gTotal) * 100).toFixed(2).replace('.',',')}%)` }
+          },
+          scales: { x: { beginAtZero: true, max: gMax, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } }, y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } } }
+        }
+      });
+
+      const palette = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#f43f5e', '#06b6d4', '#94a3b8'];
+      const catStart = m === 'y2026' ? 2 : 0;
+      destroyChart('catLines');
+      charts.catLines = new Chart(document.getElementById('categoryLinesChart'), {
+        type: 'line',
+        data: { labels: months12.slice(catStart), datasets: Object.entries(catsMonthly).map(([k, vals], idx) => ({ label: k, data: vals.slice(catStart), borderColor: palette[idx], backgroundColor: palette[idx], borderWidth: 2.2, pointRadius: 3, tension: 0.25, datalabels: { display: false } })) },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 10.5 } } } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } } }
+      });
+
+      destroyChart('yoy');
+      charts.yoy = new Chart(document.getElementById('yoyChart'), {
+        type: 'bar',
+        data: {
+          labels: yoyData.map(d => d.label),
+          datasets: [
+            { label: '2024–2025 (USD/mes)', data: yoyData.map(d => d.prev), backgroundColor: 'rgba(148, 163, 184, 0.7)', borderRadius: 4, datalabels: { display: false } },
+            { label: '2025–2026 (USD/mes)', data: yoyData.map(d => d.curr), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4, datalabels: { anchor: 'end', align: 'top', color: textColor, font: { size: 9, weight: 'bold' }, formatter: v => v > 0 ? Math.round(v).toLocaleString('es-VE') : '0' } }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 10.5 } } } }, scales: { x: { ticks: { color: textColor, font: { size: 9.5 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') }, grid: { color: gridColor } } } }
+      });
+
+      const tipLabels = ['Prom. 23–25', ...months12.slice(catStart), 'Nov 26*'];
+      const gcTip = subtotalGC.slice(catStart);
+      const tipSeries = [
+        { name: 'Especial (214 m² • 1 apto)', base: 119.38, alic: 0.02522, nov26: 191.40, color: '#f43f5e' },
+        { name: 'Grande Plus (140–144 m² • 6 aptos)', base: 79.57, alic: 0.01685, nov26: 129.08, color: '#f97316' },
+        { name: 'Grande (125–128 m² • 25 aptos)', base: 70.73, alic: 0.01489, nov26: 115.43, color: '#3b82f6' },
+        { name: 'Estándar (118–131 m² • 14 aptos)', base: 69.49, alic: 0.01440, nov26: 113.79, color: '#8b5cf6' },
+        { name: 'Pequeño (85 m² • 30 aptos)', base: 47.11, alic: 0.00995, nov26: 80.76, color: '#10b981' }
+      ];
+      destroyChart('tipology');
+      charts.tipology = new Chart(document.getElementById('tipologyLinesChart'), {
+        type: 'line',
+        data: {
+          labels: tipLabels,
+          datasets: tipSeries.map(t => ({
+            label: t.name, data: [t.base, ...gcTip.map(gc => +(gc * t.alic + 10.00).toFixed(2)), t.nov26],
+            borderColor: t.color, backgroundColor: t.color, borderWidth: 2.5, pointRadius: 3.5, tension: 0.25,
+            datalabels: { display: (ctx) => ctx.dataIndex === 0 || ctx.dataIndex === tipLabels.length - 1, align: 'top', color: t.color, font: { size: 10, weight: 'bold' }, formatter: v => v.toLocaleString('es-VE', { minimumFractionDigits: 2 }) }
+          }))
+        },
+        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 22, right: 26 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } } }, scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { beginAtZero: true, max: 215, ticks: { color: textColor, callback: v => v + ' USD' }, grid: { color: gridColor } } } }
+      });
+
+      renderBudget2027();
+    }
+
+    function renderProvidersTable() {
+      document.getElementById('providersTableBody').innerHTML = providersTop15.map((p, idx) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-1.5 px-2 text-slate-500">${idx + 1}</td>
+          <td class="py-1.5 px-2 font-medium">${p.name}</td>
+          <td class="py-1.5 px-2 text-right font-semibold text-emerald-600 dark:text-emerald-400">${fmtUSD(p.monthly)}</td>
+          <td class="py-1.5 px-2 text-right text-slate-500 dark:text-slate-400">${fmtUSD(p.usd)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderBudget2027() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      const items = budget2027Base.map(i => ({ ...i, m: +(i.monthly * budgetFactor).toFixed(2) }));
+      const subOp = items.reduce((a, b) => a + b.m, 0);
+      const fr = +(subOp * 0.15).toFixed(2);
+      const gcMonth = +(subOp + fr).toFixed(2);
+      const asom = 760.00;
+      const totMonth = +(gcMonth + asom).toFixed(2);
+
+      document.getElementById('budgetSummaryCards').innerHTML = [
+        { label: 'Presupuesto Gastos Comunes 2027', value: fmtUSD(gcMonth * 12), sub: `Promedio mensual: ${fmtUSD(gcMonth)}/m (incl. 15% FR)`, color: 'emerald' },
+        { label: 'Total Anual 2027 (con ASOMALINDA)', value: fmtUSD(totMonth * 12), sub: `Promedio mensual: ${fmtUSD(totMonth)}/m (+760,00/m)`, color: 'emerald' },
+        { label: 'Cuota Promedio / Inmueble 2027', value: fmtUSD(totMonth / 76) + '/m', sub: `Anual por apto: ${fmtUSD((totMonth * 12) / 76)} (76 aptos)`, color: 'orange' },
+        { label: 'Variación vs. Presupuesto 2026', value: '+' + (((gcMonth / 5833.35) - 1) * 100).toFixed(2).replace('.', ',') + '%', sub: 'vs. 70.000,20 USD/año (5.833,35 USD/m) planteado 2026', color: 'blue' }
+      ].map(k => `
+        <div class="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 ${colorStyles[k.color]} rounded-lg p-3.5">
+          <p class="text-[11px] font-semibold uppercase ${textColors[k.color]}">${k.label}</p>
+          <p class="text-lg font-bold mt-0.5">${k.value}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${k.sub}</p>
+        </div>
+      `).join('');
+
+      // Historical 2022–2027 Budget vs Real Chart
+      destroyChart('budgetHist');
+      charts.budgetHist = new Chart(document.getElementById('budgetVsActualChart'), {
+        data: {
+          labels: ['2022 (Hist.)', 'Etapa Inic. 23–25', 'Últ. 12m 25–26', 'Año 2026 (10m)', 'Proy. 2027'],
+          datasets: [
+            { type: 'bar', label: 'Presupuesto Prom. (USD/m)', data: [0, 5000.00, 5833.35, 5833.35, gcMonth], backgroundColor: 'rgba(59, 130, 246, 0.78)', borderRadius: 5, yAxisID: 'y', datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, anchor: 'end', align: 'top', color: isDark ? '#93c5fd' : '#1d4ed8', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } },
+            { type: 'bar', label: 'Gasto Real Prom. (USD/m)', data: [4656.51, 4733.30, 5612.43, 5476.09, null], backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 5, yAxisID: 'y', datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] !== null, anchor: 'end', align: 'bottom', color: '#ffffff', font: { size: 9.5, weight: 'bold' }, formatter: v => Math.round(v).toLocaleString('es-VE') } },
+            { type: 'line', label: '% Ejecución Presupuestaria', data: [null, 94.67, 96.21, 93.88, null], borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2.5, pointRadius: 5, yAxisID: 'y1', datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] !== null, anchor: 'end', align: 'top', offset: 6, backgroundColor: isDark ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.92)', borderColor: '#f59e0b', borderWidth: 1, borderRadius: 4, padding: { top: 2, bottom: 2, left: 4, right: 4 }, color: isDark ? '#fcd34d' : '#b45309', font: { size: 9.5, weight: 'bold' }, formatter: v => v.toFixed(1).replace('.', ',') + '%' } }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 10 } } }, historicalSeparator: { index: 0, label: 'Inicio Gestión Actual (Sep 2023)' } },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 9.5 } }, grid: { display: false } },
+            y: { position: 'left', beginAtZero: true, max: Math.max(8500, Math.ceil((gcMonth + 1200) / 500) * 500), ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') }, grid: { color: gridColor } },
+            y1: { position: 'right', beginAtZero: true, max: 120, ticks: { color: textColor, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      const allRows = [
+        ...items,
+        { name: 'Fondo de Reserva Legal (15% sobre gastos operativos)', base: 'Art. 14–15 LPH / tasa ejecutada 25–26', m: fr },
+        { name: 'ASOMALINDA (Partes Iguales)', base: 'Cuota vigente (10,00 USD/apt)', m: asom }
+      ];
+      const sortedRows = [...allRows].sort((a, b) => b.m - a.m);
+      const maxVal = Math.ceil((sortedRows[0].m * 1.18) / 100) * 100;
+
+      destroyChart('budget2027');
+      charts.budget2027 = new Chart(document.getElementById('budget2027Chart'), {
+        type: 'bar',
+        data: { labels: sortedRows.map(r => r.name), datasets: [{ label: 'USD/mes', data: sortedRows.map(r => r.m), backgroundColor: sortedRows.map((_, i) => i < 3 ? '#10b981' : i < 8 ? '#3b82f6' : '#64748b'), borderRadius: 5 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 150 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'right', color: textColor, font: { size: 10, weight: 'bold' }, formatter: v => `${fmtNum(v)} USD/m (${((v / totMonth) * 100).toFixed(1).replace('.', ',')}%)` } },
+          scales: { x: { beginAtZero: true, max: maxVal, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') }, grid: { color: gridColor } }, y: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } } }
+        }
+      });
+
+      document.getElementById('budgetTableBody').innerHTML = allRows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2 px-3 font-medium">${r.name}</td>
+          <td class="py-2 px-3 text-slate-500 dark:text-slate-400">${r.base}</td>
+          <td class="py-2 px-3 text-right font-semibold">${fmtUSD(r.m)}</td>
+          <td class="py-2 px-3 text-right font-semibold">${fmtUSD(r.m * 12)}</td>
+          <td class="py-2 px-3 text-right">${fmtUSD(r.m / 76)}</td>
+          <td class="py-2 px-3 text-right">${fmtPct((r.m / totMonth) * 100)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-blue-500/10 font-bold">
+          <td class="py-2 px-3" colspan="2">SUBTOTAL GASTOS COMUNES PROYECTADOS 2027 (CON 15% F. RESERVA)</td>
+          <td class="py-2 px-3 text-right text-blue-600 dark:text-blue-400">${fmtUSD(gcMonth)}</td>
+          <td class="py-2 px-3 text-right text-blue-600 dark:text-blue-400">${fmtUSD(gcMonth * 12)}</td>
+          <td class="py-2 px-3 text-right">${fmtUSD(gcMonth / 76)}</td>
+          <td class="py-2 px-3 text-right">${fmtPct((gcMonth / totMonth) * 100)}</td>
+        </tr>
+        <tr class="bg-emerald-500/10 font-bold">
+          <td class="py-2.5 px-3" colspan="2">TOTAL PRESUPUESTO PROYECTADO 2027 (CON ASOMALINDA)</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(totMonth)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(totMonth * 12)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">${fmtUSD(totMonth / 76)}</td>
+          <td class="py-2.5 px-3 text-right">100,00%</td>
+        </tr>
+      `;
+    }
+
+    function syncUI() {
+      document.querySelectorAll('.period-btn').forEach(b => {
+        const on = selectedYear === 'none' && b.dataset.period === currentPeriod;
+        b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-slate-100', !on); b.classList.toggle('dark:bg-slate-800', !on);
+        b.classList.toggle('text-slate-700', !on); b.classList.toggle('dark:text-slate-300', !on);
+      });
+      document.getElementById('kpiContainer').innerHTML = getKPIs().map(k => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${colorStyles[k.color]} rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide ${textColors[k.color]}">${k.label}</p>
+          <p class="text-xl font-bold mt-1">${k.value}</p>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">${k.sub}</p>
+        </div>
+      `).join('');
+      renderCharts();
+    }
+
+    document.querySelectorAll('.period-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentPeriod = btn.dataset.period; selectedYear = 'none'; document.getElementById('yearFilter').value = 'none'; syncUI();
+    }));
+    document.getElementById('yearFilter').addEventListener('change', (e) => { selectedYear = e.target.value; syncUI(); });
+    document.getElementById('incNeto').addEventListener('click', () => {
+      incomeMode = 'neto';
+      document.getElementById('incNeto').className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium';
+      document.getElementById('incRecaudo').className = 'px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium';
+      renderCharts();
+    });
+    document.getElementById('incRecaudo').addEventListener('click', () => {
+      incomeMode = 'recaudo';
+      document.getElementById('incRecaudo').className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium';
+      document.getElementById('incNeto').className = 'px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium';
+      renderCharts();
+    });
+    document.getElementById('b26MonthlyBtn').addEventListener('click', () => {
+      b26View = 'monthly';
+      document.getElementById('b26MonthlyBtn').className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium';
+      document.getElementById('b26AnnualBtn').className = 'px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium';
+      renderBudget2026Section();
+    });
+    document.getElementById('b26AnnualBtn').addEventListener('click', () => {
+      b26View = 'annual';
+      document.getElementById('b26AnnualBtn').className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium';
+      document.getElementById('b26MonthlyBtn').className = 'px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium';
+      renderBudget2026Section();
+    });
+    document.querySelectorAll('.scen-btn').forEach(btn => btn.addEventListener('click', () => {
+      budgetFactor = parseFloat(btn.dataset.scen);
+      document.querySelectorAll('.scen-btn').forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white');
+        b.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      btn.classList.add('bg-emerald-600', 'text-white');
+      btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+      renderBudget2027();
+    }));
+    document.getElementById('themeToggle').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); syncUI(); });
+
+    renderProvidersTable();
+    syncUI();
+  </script>
+</body>
+</html>

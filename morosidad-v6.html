@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Los Cortijos de Loma Linda | Evolución de la Morosidad y Gestión de Cobranza</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Encabezado -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">RIF J-40619737-8</span>
+          <span>•</span>
+          <span>Corte de cartera IGEMAS: 13 de diciembre de 2026</span>
+          <span>•</span>
+          <span>Comparativa Miranda: 05 de diciembre de 2026</span>
+          <span>•</span>
+          <span>Cifras en USD</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">Los Cortijos de Loma Linda | Junta de Condominio</h1>
+        <p class="text-base font-medium text-rose-600 dark:text-rose-400 mt-0.5">Evolución de la Morosidad y Gestión de Cobranza</p>
+      </div>
+      <button id="themeToggle" class="self-start lg:self-center px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-800">
+        Tema Claro / Oscuro
+      </button>
+    </header>
+
+    
+    <!-- Selector Global Unificado de Períodos + Filtro por Año -->
+    <section class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Período:</span>
+        <button data-period="hist_prev" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Histórico – gestión actual</button>
+        <span class="h-5 w-px bg-amber-500/80 mx-1" title="Separador: Histórico previo vs. Gestión Actual (Ago–Sep 2023)"></span>
+        <button data-period="curr" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-blue-600 text-white">Gestión actual (2023 – presente)</button>
+        <button data-period="y2026" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Año 2026</button>
+        <button data-period="total" class="period-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Total (Histórico – Actualidad)</button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <label for="yearFilter" class="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filtrar por año:</label>
+        <select id="yearFilter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="none">Sin filtro anual</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2016">2016</option>
+        </select>
+      </div>
+    </section>
+
+
+    <!-- SECCIÓN: INDICADORES CLAVE DE CARTERA -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="kpiContainer"></section>
+
+    <!-- SECCIÓN: EVOLUCIÓN DE APARTAMENTOS EN MORA Y CARTERA -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-rose-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Evolución Histórica de Cartera</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Apartamentos en Mora (Barras) vs. Monto / Promedio (Línea)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reducción sostenida de 44 a 25 inmuebles con ≥ 3 recibos (-43,18%) • Etiquetas de datos y separador de inicio de gestión</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400" id="chartSubtitle">Cortes verificados de cartera (USD)</p>
+        <div class="inline-flex flex-wrap rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-xs">
+          <button id="modeAvg" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium">Línea: Promedio / Apto (USD)</button>
+          <button id="modeUsd" class="px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium">Línea: Total en Mora (USD)</button>
+          <button id="modeMonths" class="px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium">Línea: Meses Equiv.</button>
+        </div>
+      </div>
+      <div class="h-96"><canvas id="delinquencyChart"></canvas></div>
+    </section>
+
+    <!-- SECCIÓN: ANTIGÜEDAD Y CONCENTRACIÓN DE LA CARTERA -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-orange-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Radiografía al 13 de Diciembre de 2026</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Antigüedad de Cartera Total y Peso de Casos Históricos</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Total cartera 76 inmuebles: 53.151,24 USD (376 recibos) • Mora ≥ 3 recibos: 49.224,27 USD (25 aptos / 332 recibos) • Abonos a futuro: 123,06 USD</p>
+      </div>
+    </div>
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-emerald-500 rounded-xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">Cumplimiento Comunitario</p>
+        <p class="text-xl font-bold mt-1">51 de 76 aptos (67,11%) sin mora ≥ 3m</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Total grupo: 3.926,97 USD (7,39% cartera) • Promedio: 77,00 USD/apto (20 solventes, 18 solo Nov 2026 y 13 con 2 recibos).</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-rose-500 rounded-xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-rose-600 dark:text-rose-400">3 Casos Históricos (PB-D2, PB-F6, PB-C1)</p>
+        <p class="text-xl font-bold mt-1">25.660,42 USD (48,28% cartera total)</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Promedio: 8.553,47 USD/apto • Concentran 52,13% de la mora ≥ 3m y 12.188,61 USD heredados anteriores a abril 2024.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-blue-500 rounded-xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase text-blue-600 dark:text-blue-400">Resto de la Comunidad (73 inmuebles)</p>
+        <p class="text-xl font-bold mt-1">27.490,82 USD (4,21 meses equiv.)</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Los 22 morosos restantes promedian 1.071,08 USD/apto (-45,6% vs. promedio general de 1.968,97 USD/apto).</p>
+      </div>
+    </section>
+
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm font-semibold">Distribución por Antigüedad de la Cartera Total (53.151,24 USD)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">24,38% (12.959,51 USD) es saldo de apertura heredado ≤ marzo 2024; 11,31% (6.010,68 USD) es el mes en curso</p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">Promedio 76 aptos: 699,36 USD/inmueble</span>
+      </div>
+      <div class="h-72"><canvas id="agingChart"></canvas></div>
+    </section>
+
+    <!-- SECCIÓN: COMPARATIVA CON OTROS INMUEBLES Y MERCADO -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-blue-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Posicionamiento frente al Mercado</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Comparativa de Cuotas y Morosidad (Cohorte Miranda y El Hatillo)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cuota por m² 30% a 60% inferior al mercado vecino • Cohorte IGEMAS de 124 condominios comparables (05/12/2026)</p>
+      </div>
+    </div>
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-1">Cuota Promedio de Condominio por Sector (USD/m²)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Los Cortijos de Loma Linda (112 m² prom.) frente a sectores comparables de El Hatillo</p>
+        <div class="h-72"><canvas id="sectorPriceChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-1">Cohorte Miranda (124 Condominios de 30–79 Inmuebles)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Facturación prom.: 6.531,00 USD/mes (85,93 USD/apt) • Meses cartera: 7,94 vs. 2,34 mediana (sin 3 históricos: 4,21)</p>
+        <div class="h-72"><canvas id="cohortChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: 10 MAYORES MOROSOS Y LISTADO COMPLETO -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-rose-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Cartera Individualizada</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">10 Apartamentos con Mayor Mora y Listado ≥ 3 Recibos</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Segmentación transparente: En Juicio Civil (2), ONA (1) y Siguientes (7) con cantidad de recibos, promedio y total</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold" id="top10Title">10 Apartamentos con Mayor Mora (Corte 13 de diciembre de 2026)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="top10Sub">Total Top 10: 42.264,32 USD (85,86% de la mora ≥ 3m) • Promedio: 4.226,43 USD/apto</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button data-group="top10" class="group-btn px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium">Top 10 (10)</button>
+          <button data-group="juicio" class="group-btn px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">En Juicio (2)</button>
+          <button data-group="ona" class="group-btn px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ONA (1)</button>
+          <button data-group="siguientes" class="group-btn px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Siguientes (7)</button>
+          <button data-group="todos25" id="btnTodos25" class="group-btn px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Listado Completo ≥ 3m (25)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="segmentCards"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+              <th class="py-2.5 px-3">Segmento</th>
+              <th class="py-2.5 px-3">Apartamento</th>
+              <th class="py-2.5 px-3 text-right">Recibos</th>
+              <th class="py-2.5 px-3">Propietario</th>
+              <th class="py-2.5 px-3 text-right">Prom. / Recibo</th>
+              <th class="py-2.5 px-3 text-right">Deuda Total (USD)</th>
+              <th class="py-2.5 px-3">Última Acción Registrada</th>
+            </tr>
+          </thead>
+          <tbody id="debtTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: RECUPERACIÓN EXTRAJUDICIAL Y LÍNEA DE TIEMPO JUDICIAL -->
+    
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="border-l-4 border-emerald-500 pl-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Gestión Jurídica y Resultados de Cobranza</p>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Recuperaciones Documentadas (25.303,03 USD) y Actuaciones Judiciales (2023–2026)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Los fondos recuperados financiaron la reparación de piscina y el estudio hidrogeológico del pozo sin imponer cuotas especiales</p>
+      </div>
+    </div>
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-semibold">Recuperaciones Extrajudiciales Documentadas (USD)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total acumulado: 25.303,03 USD • Promedio 32m: 790,72 USD/mes (Año 2026: 15.497,15 USD)</p>
+          </div>
+        </div>
+        <div class="h-80"><canvas id="recoveryChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-semibold mb-4">Línea de Tiempo de Actuaciones Judiciales y Demandas</h3>
+        <div id="judicialTimeline" class="relative border-l-2 border-rose-500/40 ml-3 space-y-4 pl-6 max-h-80 overflow-y-auto pr-2"></div>
+      </div>
+    </section>
+
+    <!-- Nota de Fuentes -->
+    <footer class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+      <p class="font-semibold text-slate-800 dark:text-slate-200">Fuentes de Información Consultadas</p>
+      <p>1) Archivo IGEMAS "Deuda_General.xls" (corte oficial 13/12/2026: 76 inmuebles, 376 recibos, 53.151,24 USD total; 25 inmuebles ≥ 3 recibos por 49.224,27 USD; abonos a futuro 123,06 USD). 2) Panel IGEMAS Cohorte Miranda (calculado al 05/12/2026, 124 condominios 30–79 inmuebles). 3) Informe Ene 2021–Jul 2023 (Jun 2023: 32.833,70 USD / 34 aptos) e Informe Sep 2023–Nov 2025 (Top 10 Oct/Nov 2025: 39.240,83 USD). 4) Comunicados 2024-06, 2024-08, 2024-09, 2025-02, Carta Legal 29/04/2026 e Informes de Cobranza Doctores Condominio (Feb, Jul, Sep, Oct y Nov 2026).</p>
+    </footer>
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+    
+    const historicalSeparatorPlugin = {
+      id: 'historicalSeparator',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.index === null || opts.index === undefined || opts.index < 0) return;
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        if (!x) return;
+        const p1 = x.getPixelForValue(opts.index);
+        const p2 = x.getPixelForValue(opts.index + 1);
+        const xPos = opts.isNumeric ? x.getPixelForValue(opts.index) : (p1 + p2) / 2;
+        if (isNaN(xPos)) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const label = opts.label || 'Inicio Gestión Actual (Ago–Sep 2023)';
+        ctx.font = 'bold 10.5px Inter, system-ui, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const px = Math.min(Math.max(xPos - tw / 2 - 8, chart.chartArea.left + 4), chart.chartArea.right - tw - 20);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(px, top + 4, tw + 16, 20, 4);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, px + 8, top + 14);
+        ctx.restore();
+      }
+    };
+    Chart.register(historicalSeparatorPlugin);
+
+
+    const fmtUSD = v => v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    const fmtPct = v => v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+    const colorStyles = {
+      blue: 'border-l-4 border-blue-500 bg-blue-500/5 dark:bg-blue-500/10',
+      rose: 'border-l-4 border-rose-500 bg-rose-500/5 dark:bg-rose-500/10',
+      emerald: 'border-l-4 border-emerald-500 bg-emerald-500/5 dark:bg-emerald-500/10',
+      orange: 'border-l-4 border-orange-500 bg-orange-500/5 dark:bg-orange-500/10'
+    };
+    const textColors = {
+      blue: 'text-blue-600 dark:text-blue-400',
+      rose: 'text-rose-600 dark:text-rose-400',
+      emerald: 'text-emerald-600 dark:text-emerald-400',
+      orange: 'text-orange-600 dark:text-orange-400'
+    };
+
+    const seriesAll = {
+      labels: ['Jun 2023 (Hist.)', 'Oct 2023 (Inicio)', 'Oct 2025 (Asamblea)', 'Nov 2025 (Cobro)', '09 Dic 2026', '13 Dic 2026'],
+      years:  ['2023', '2023', '2025', '2025', '2026', '2026'],
+      apts:   [34, 44, 41, 29, 27, 25],
+      usd:    [32833.70, 24534.61, 47451.65, 47939.45, 50247.59, 49224.27],
+      avgApt: [965.70, 557.60, 1157.36, 1653.08, 1861.02, 1968.97],
+      months: [6.80, 3.10, 5.42, 6.10, 7.69, 7.54]
+    };
+
+    const fullDebt25 = [{"group": "juicio", "groupLabel": "En Juicio", "apt": "PB-D2", "recibos": 33, "owner": "Antonio La Greca Pólito", "usd": 9195.74, "avgRec": 278.66, "heredado": 4666.63, "action": "Juicio civil activo (Trib. 12° AMC, Exp. AP11-V-FALLAS-2024-000256)"}, {"group": "juicio", "groupLabel": "En Juicio", "apt": "PB-F6", "recibos": 33, "owner": "Antonio La Greca Pólito", "usd": 9075.48, "avgRec": 275.01, "heredado": 4572.93, "action": "Juicio civil activo (Trib. 9° AMC, Exp. AP11-V-FALLAS-2024-000257)"}, {"group": "ona", "groupLabel": "ONA", "apt": "PB-C1", "recibos": 33, "owner": "ONA", "usd": 7389.2, "avgRec": 223.92, "heredado": 2949.05, "action": "Oficio institucional enviado"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PH-B2", "recibos": 33, "owner": "Verónica Andrea Matos Garcia", "usd": 4010.8, "avgRec": 121.54, "heredado": 698.64, "action": "Cobranza extrajudicial (Doctores Condominio)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-F1", "recibos": 33, "owner": "Miriam Cabello Solis", "usd": 3616.1, "avgRec": 109.58, "heredado": 72.26, "action": "Cobranza extrajudicial (Doctores Condominio)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-A1", "recibos": 20, "owner": "Johnny Romulo Betancor Garcia", "usd": 2367.09, "avgRec": 118.35, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 750,00 USD el 18/09/2026)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-A4", "recibos": 18, "owner": "Luis Alberto Zoccatelli Carvallo", "usd": 2100.9, "avgRec": 116.72, "heredado": 0.0, "action": "Convenio de pago activo (abonos Jul y Oct 2026)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-B2", "recibos": 18, "owner": "Adriana Valentina Padrón Requena", "usd": 1743.59, "avgRec": 96.87, "heredado": 0.0, "action": "Cobranza extrajudicial (Doctores Condominio)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-F4", "recibos": 13, "owner": "Fidel Montilla", "usd": 1443.26, "avgRec": 111.02, "heredado": 0.0, "action": "Convenio de pago activo (abono 95,04 USD el 31/10/2026)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-C3", "recibos": 13, "owner": "Claudia Conace Rakowski", "usd": 1322.16, "avgRec": 101.7, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 252,49 USD Feb 2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PH-E1", "recibos": 10, "owner": "Mayerling Rovira", "usd": 887.77, "avgRec": 88.78, "heredado": 0.0, "action": "Cobranza extrajudicial"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-1C", "recibos": 9, "owner": "Leonardo José Díaz Aparicio", "usd": 648.88, "avgRec": 72.1, "heredado": 0.0, "action": "Cobranza extrajudicial"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-5C", "recibos": 9, "owner": "Salvino Adrián Aguiar Da Silva", "usd": 632.59, "avgRec": 70.29, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 100,00 USD el 09/10/2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-10C", "recibos": 8, "owner": "Luisiana Gamboa", "usd": 560.45, "avgRec": 70.06, "heredado": 0.0, "action": "Cobranza extrajudicial"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PH-D1", "recibos": 5, "owner": "Eduardo Alberto Borges Arvelo", "usd": 452.15, "avgRec": 90.43, "heredado": 0.0, "action": "Cobranza extrajudicial"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PB-B1", "recibos": 4, "owner": "Pablo Pacheco", "usd": 447.93, "avgRec": 111.98, "heredado": 0.0, "action": "Notificación administrativa (venta de inmueble Ago 2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PB-C4", "recibos": 5, "owner": "Regulo Coello", "usd": 446.28, "avgRec": 89.26, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 314,87 USD el 30/10/2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-5B", "recibos": 7, "owner": "Miryam Velázquez", "usd": 426.15, "avgRec": 60.88, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 70,00 USD Dic 2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PH-B4", "recibos": 5, "owner": "Oscar Alvarez Ojeda", "usd": 409.19, "avgRec": 81.84, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 130,00 USD el 30/07/2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PB-E2", "recibos": 4, "owner": "O' Leary Badell Quevedo", "usd": 402.25, "avgRec": 100.56, "heredado": 0.0, "action": "Notificación administrativa"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-8B", "recibos": 5, "owner": "Cyndra Velasquez", "usd": 388.53, "avgRec": 77.71, "heredado": 0.0, "action": "Cobranza extrajudicial (abonos Feb, Jul, Sep y Oct 2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PB-F3", "recibos": 4, "owner": "Mariani Bernal", "usd": 378.73, "avgRec": 94.68, "heredado": 0.0, "action": "Cobranza extrajudicial (abono 500,00 USD el 23/10/2026)"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PH-C1", "recibos": 3, "owner": "Tania Mendez", "usd": 323.98, "avgRec": 107.99, "heredado": 0.0, "action": "Saldo residual tras pago de 4.800,00 USD en Feb 2026"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "PB-B9", "recibos": 3, "owner": "Aland De Jesus Marcano Zambrano", "usd": 312.75, "avgRec": 104.25, "heredado": 0.0, "action": "Notificación administrativa"}, {"group": "resto", "groupLabel": "Resto ≥ 3m", "apt": "G-2C", "recibos": 4, "owner": "Lenis Castillo / Lenín José García", "usd": 242.32, "avgRec": 60.58, "heredado": 0.0, "action": "Notificación administrativa"}];
+    const top10Init = [{"group": "juicio", "groupLabel": "En Juicio", "apt": "PB-D2", "recibos": 20, "owner": "Antonio La Greca Pólito", "usd": 7077.53, "avgRec": 353.88, "action": "Demanda civil admitida May 2024 (Trib. 12° AMC)"}, {"group": "juicio", "groupLabel": "En Juicio", "apt": "PB-F6", "recibos": 20, "owner": "Antonio La Greca Pólito", "usd": 6969.62, "avgRec": 348.48, "action": "Demanda civil admitida May 2024 (Trib. 9° AMC)"}, {"group": "ona", "groupLabel": "ONA", "apt": "PB-C1", "recibos": 20, "owner": "ONA", "usd": 5310.25, "avgRec": 265.51, "action": "Gestión y oficios institucionales"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PH-C1", "recibos": 18, "owner": "Alicia González", "usd": 4444.9, "avgRec": 246.94, "action": "Cobranza extrajudicial (pagó 4.800,00 USD Feb 2026)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "G-3C", "recibos": 18, "owner": "Gerardo Vivas Pineda", "usd": 3400.52, "avgRec": 188.92, "action": "Cobranza extrajudicial (pagó 3.700,00 USD Feb 2026)"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-F1", "recibos": 20, "owner": "Miriam Cabello Solis", "usd": 2790.21, "avgRec": 139.51, "action": "Cobranza extrajudicial"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PH-B2", "recibos": 20, "owner": "Verónica Andrea Matos Garcia", "usd": 2492.83, "avgRec": 124.64, "action": "Cobranza extrajudicial"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-A4", "recibos": 15, "owner": "Luis Alberto Zoccatelli Carvallo", "usd": 2455.33, "avgRec": 163.69, "action": "Intimación extrajudicial"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-F4", "recibos": 12, "owner": "Fidel Montilla", "usd": 2173.38, "avgRec": 181.12, "action": "Cobranza extrajudicial"}, {"group": "siguientes", "groupLabel": "Siguientes 7", "apt": "PB-A1", "recibos": 12, "owner": "Johnny Romulo Betancor Garcia", "usd": 2126.26, "avgRec": 177.19, "action": "Cobranza extrajudicial"}];
+    const agingBuckets = [{"label": "Nov 2026 (Mes en curso)", "usd": 6010.68, "color": "#10b981"}, {"label": "Oct 2026 (30–60 días)", "usd": 3757.04, "color": "#3b82f6"}, {"label": "Sep 2026 (60–90 días)", "usd": 2199.22, "color": "#6366f1"}, {"label": "Jun–Ago 2026 (90–180 días)", "usd": 5364.71, "color": "#f59e0b"}, {"label": "Dic 25–May 26 (6–12 meses)", "usd": 8688.14, "color": "#f97316"}, {"label": "Abr 24–Nov 25 (> 12 meses)", "usd": 14171.94, "color": "#ef4444"}, {"label": "Saldo ≤ Mar 24 (Heredado)", "usd": 12959.51, "color": "#991b1b"}];
+
+    const judicialEvents = [
+      { year: '2023', date: '15 de diciembre de 2023', title: 'Mandato de Asamblea para Gestión Judicial', desc: 'Asamblea Extraordinaria (59,18% quórum) aprueba contratar asesoría jurídica para cobranza y demandas (> 6 meses).' },
+      { year: '2024', date: '11 de mayo de 2024 (Com. 2024-06)', title: 'Admisión de Demandas Ejecutivas (PB-D2 y PB-F6)', desc: 'Notificación a Antonio La Greca Pólito: Trib. 12° Civil AMC (Exp. AP11-V-FALLAS-2024-000256) y Trib. 9° Civil AMC (Exp. AP11-V-FALLAS-2024-000257).' },
+      { year: '2024', date: '22 Jun y 11 Dic 2024', title: 'Experticia Contable CICPC y Avances Civiles', desc: 'Consignación formal de documentación 2019–2024 y reporte de avance procesal favorable.' },
+      { year: '2025', date: '01 de agosto de 2025 (Com. 2025-02)', title: 'Decisión "Sin Lugar" en Causa Penal contra la Junta', desc: 'Tribunal declara Sin Lugar denuncia penal contra la Junta; los juicios civiles avanzan a sentencia.' },
+      { year: '2025', date: 'Abr 2024 – Sep 2025', title: 'Recuperación Extrajudicial Etapa 1 (9.805,88 USD)', desc: 'Pagos de PH-A2 (5.653,11 USD), G-4C (2.283,78 USD) y PB-C3 (1.868,99 USD).' },
+      { year: '2026', date: '26 de febrero de 2026', title: 'Recuperación Extrajudicial Febrero 2026 (10.303,58 USD)', desc: 'Pagos de PH-C1 (4.800,00 USD), G-3C (3.700,00 USD), PB-A3 (751,19), PB-D1 (516,30), PB-C3 (252,49), G-7B y G-8B.' },
+      { year: '2026', date: '29 de abril de 2026 (Carta Legal)', title: 'Demanda de Nulidad de Asamblea y Reposición de Causa', desc: 'Tribunal 16° repone causa al inicio por vicios formales en emplazamientos; asesoría prepara contestación y costas.' },
+      { year: '2026', date: 'Jul – 13 Dic 2026', title: 'Convenios Vigentes y Regularizaciones Recientes', desc: 'Recuperaciones en Jul (1.053,99 USD), Sep (813,88 USD) y Oct 2026 (3.325,70 USD). Entre 09 y 13/12/2026, PB-D1 y PH-F3 salieron de mora ≥ 3m.' }
+    ];
+
+    const totalCartera = 53151.24;
+    let currentPeriod = 'curr';
+    let selectedYear = 'none';
+    let currentGroup = 'top10';
+    let lineMode = 'avg';
+    let charts = {};
+
+    function getKPIs() {
+      if (selectedYear !== 'none') {
+        const y = selectedYear;
+        if (['2016','2020','2021','2022'].includes(y)) {
+          return [
+            { label: `Año ${y} (Histórico)`, value: 'Sin serie IGEMAS', sub: 'IGEMAS inició operación en abril 2024', color: 'blue' },
+            { label: 'Inmuebles del Conjunto', value: '76 aptos', sub: 'Referencia Jun 2023: 34 aptos en atraso', color: 'orange' },
+            { label: 'Referencia Previa (Jun 23)', value: '965,70 USD/apt', sub: 'Total Jun 2023: 32.833,70 USD (34 aptos)', color: 'rose' },
+            { label: 'Saldo Heredado ≤ Mar 24', value: '12.959,51 USD', sub: '24,38% de la cartera vigente al 13/12/2026', color: 'rose' },
+            { label: 'Acciones Judiciales', value: 'Ninguna', sub: 'Las demandas iniciaron en mayo 2024', color: 'emerald' }
+          ];
+        }
+        if (y === '2023') {
+          return [
+            { label: 'Año 2023 (Transición)', value: 'Jun → Oct 2023', sub: 'Entrega Junta anterior e inicio gestión actual', color: 'blue' },
+            { label: 'Inmuebles en Atraso', value: '34 → 44 aptos', sub: '44 de 76 aptos al inicio de gestión (57,89%)', color: 'orange' },
+            { label: 'Prom. / Total Mora Oct 23', value: '557,60 USD/apt', sub: 'Total Oct 23: 24.534,61 USD (Jun 23: 32.833,70)', color: 'rose' },
+            { label: 'Meses Equivalentes', value: '3,10 meses', sub: 'Al inicio de la gestión actual (Oct 2023)', color: 'blue' },
+            { label: 'Mandato de Cobranza', value: '15 Dic 2023', sub: 'Asamblea aprueba demandas > 6 meses (59,18%)', color: 'emerald' }
+          ];
+        }
+        if (y === '2024' || y === '2025') {
+          return [
+            { label: `Año ${y} (Etapa Inicial)`, value: 'Corte Oct 2025', sub: 'Cierre de rendición Asamblea Dic 2025', color: 'blue' },
+            { label: 'Inmuebles en Mora', value: '41 de 76 aptos', sub: 'Baja a 29 aptos al corte de cobro Nov 2025', color: 'orange' },
+            { label: 'Prom. / Total Cartera Oct 25', value: '1.157,36 USD/apt', sub: 'Total Oct 25: 47.451,65 USD (5,42 meses)', color: 'rose' },
+            { label: 'Top 10 Cierre 2025', value: '39.240,83 USD', sub: 'Prom: 3.924,08 USD/apt (80,41% cartera)', color: 'rose' },
+            { label: 'Recuperación Etapa 1', value: '9.805,88 USD', sub: 'Prom: 544,77 USD/mes (Abr 24–Sep 25)', color: 'emerald' }
+          ];
+        }
+      }
+      if (currentPeriod === 'hist_prev') {
+        return [
+          { label: 'Período Histórico Previo', value: 'Hasta Ago 2023', sub: 'Informe de cierre Junta anterior (11/08/2023)', color: 'blue' },
+          { label: 'Inmuebles en Atraso (Jun 23)', value: '34 de 76 aptos', sub: '20 aptos > 90 días y 14 aptos a 30 días', color: 'orange' },
+          { label: 'Prom. / Total Jun 2023', value: '965,70 USD/apt', sub: 'Total Jun 23: 32.833,70 USD | Jul 23: 38.985,97', color: 'rose' },
+          { label: 'Saldo Heredado ≤ Mar 24', value: '12.959,51 USD', sub: '24,38% de la cartera total aún vigente hoy', color: 'rose' },
+          { label: 'Gestión Judicial Previa', value: '0 demandas', sub: 'Recomendación dejada a la Junta entrante', color: 'emerald' }
+        ];
+      }
+      if (currentPeriod === 'y2026' || selectedYear === '2026') {
+        return [
+          { label: 'Meses de Cartera (05 Dic 26)', value: '7,94 meses', sub: 'Sin 3 casos históricos: 4,21 meses (mediana: 2,34)', color: 'blue' },
+          { label: 'Inmuebles en Mora (13 Dic 26)', value: '25 de 76 aptos', sub: '51 aptos (67,11%) sin mora ≥ 3 recibos', color: 'orange' },
+          { label: 'Prom. / Total Mora ≥ 3m', value: '1.968,97 USD/apt', sub: 'Total ≥ 3m: 49.224,27 USD | Cartera 76: 53.151,24', color: 'rose' },
+          { label: 'Recibos en Mora (≥ 3m)', value: '13,28 rec/apt', sub: 'Total: 332 recibos en mora (376 en el conjunto)', color: 'blue' },
+          { label: 'Recuperación 2026 (Doc.)', value: '15.497,15 USD', sub: 'Prom: 1.549,72 USD/mes (Feb, Jul, Sep, Oct 26)', color: 'emerald' }
+        ];
+      }
+      if (currentPeriod === 'total') {
+        return [
+          { label: 'Horizonte Analizado', value: 'Jun 23 – Dic 26', sub: '42 meses continuos (previo + gestión actual)', color: 'blue' },
+          { label: 'Reducción Aptos en Mora', value: '44 → 25 aptos', sub: '-43,18% desde Oct 2023 (sobre 76 aptos)', color: 'orange' },
+          { label: 'Cartera Total / Promedio', value: '53.151,24 USD', sub: 'Prom. 76 aptos: 699,36 | Prom. 25 mora: 1.968,97', color: 'rose' },
+          { label: 'Deuda Heredada ≤ Mar 24', value: '12.959,51 USD', sub: '24,38% del total proviene de gestión anterior', color: 'rose' },
+          { label: 'Recuperación Acumulada', value: '25.303,03 USD', sub: 'Prom. 32m: 790,72 USD/mes (sin cuotas esp.)', color: 'emerald' }
+        ];
+      }
+      return [
+        { label: 'Meses de Cartera (IGEMAS)', value: '7,94 meses', sub: 'Sin 3 casos históricos: 4,21 meses equivalentes', color: 'blue' },
+        { label: 'Inmuebles en Mora (≥ 3m)', value: '25 de 76 aptos', sub: 'Reducción desde 44 aptos en Oct 2023 (-43,18%)', color: 'orange' },
+        { label: 'Prom. / Total Mora ≥ 3m', value: '1.968,97 USD/apt', sub: 'Total ≥ 3m: 49.224,27 USD | Total 76: 53.151,24', color: 'rose' },
+        { label: 'Promedio Recibos en Mora', value: '13,28 rec/apt', sub: '332 recibos en mora • Sin 3 hist.: 1.071,08 USD/apt', color: 'blue' },
+        { label: 'Recuperación Extrajudicial', value: '25.303,03 USD', sub: 'Prom. 32m: 790,72 USD/mes (Abr 24–Oct 26)', color: 'emerald' }
+      ];
+    }
+
+    function destroyChart(k) { if (charts[k]) charts[k].destroy(); }
+
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+      let idxs = [1, 2, 3, 4, 5], sepIdx = -1, sub = 'Gestión actual (Oct 2023 – 13 Dic 2026)';
+      if (selectedYear !== 'none') {
+        const matches = seriesAll.years.map((y, i) => y === selectedYear ? i : -1).filter(i => i >= 0);
+        idxs = matches.length ? matches : [0, 1];
+        sepIdx = (selectedYear === '2023') ? 0 : -1;
+        sub = matches.length ? `Cortes disponibles del año ${selectedYear}` : `Año ${selectedYear}: referencia de transición Jun–Oct 2023`;
+      } else if (currentPeriod === 'hist_prev') {
+        idxs = [0]; sepIdx = -1; sub = 'Histórico previo al inicio de gestión actual (Jun 2023)';
+      } else if (currentPeriod === 'y2026') {
+        idxs = [3, 4, 5]; sepIdx = -1; sub = 'Evolución 2026 desde cierre Nov 2025 hasta 13 Dic 2026';
+      } else if (currentPeriod === 'total') {
+        idxs = [0, 1, 2, 3, 4, 5]; sepIdx = 0; sub = 'Total Histórico – Actualidad (con separador de inicio de gestión actual)';
+      }
+      document.getElementById('chartSubtitle').textContent = sub;
+
+      const labels = idxs.map(i => seriesAll.labels[i]);
+      const apts = idxs.map(i => seriesAll.apts[i]);
+      const lineVals = idxs.map(i => lineMode === 'avg' ? seriesAll.avgApt[i] : lineMode === 'usd' ? seriesAll.usd[i] : seriesAll.months[i]);
+
+      destroyChart('main');
+      charts.main = new Chart(document.getElementById('delinquencyChart'), {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar', label: 'Apartamentos en Mora', data: apts,
+              backgroundColor: idxs.map(i => i === 0 ? 'rgba(100, 116, 139, 0.72)' : 'rgba(249, 115, 22, 0.80)'),
+              borderRadius: 6, yAxisID: 'y', barPercentage: 0.45,
+              datalabels: { anchor: 'end', align: 'bottom', offset: 4, color: '#ffffff', font: { weight: 'bold', size: 11.5 }, formatter: v => `${v} aptos` }
+            },
+            {
+              type: 'line',
+              label: lineMode === 'avg' ? 'Promedio Deuda / Apto en Mora (USD)' : lineMode === 'usd' ? 'Monto Total en Mora (USD)' : 'Meses Equivalentes',
+              data: lineVals, borderColor: '#f43f5e', backgroundColor: '#f43f5e', borderWidth: 3, pointRadius: 5, tension: 0.2, yAxisID: 'y1',
+              datalabels: {
+                anchor: 'end', align: 'top', offset: 6,
+                backgroundColor: isDark ? 'rgba(15,23,42,0.9)' : 'rgba(255,255,255,0.95)',
+                borderColor: '#f43f5e', borderWidth: 1, borderRadius: 4, padding: { top: 2, bottom: 2, left: 5, right: 5 },
+                color: isDark ? '#fda4af' : '#be123c', font: { weight: 'bold', size: 10.5 },
+                formatter: v => lineMode === 'months' ? v.toLocaleString('es-VE', { minimumFractionDigits: 2 }) + ' m' : v.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (lineMode === 'avg' ? ' USD/apt' : ' USD')
+              }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 34, right: 16 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 12 } } }, historicalSeparator: { index: sepIdx, label: 'Inicio Gestión Actual (Ago–Oct 2023)' } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { position: 'left', beginAtZero: true, max: 56, title: { display: true, text: 'Apartamentos en Mora', color: textColor }, ticks: { color: textColor }, grid: { color: gridColor } },
+            y1: { position: 'right', beginAtZero: true, max: lineMode === 'avg' ? 2500 : lineMode === 'usd' ? 62000 : 10, title: { display: true, text: lineMode === 'avg' ? 'Promedio / Apto (USD)' : lineMode === 'usd' ? 'Monto Total (USD)' : 'Meses Equiv.', color: textColor }, ticks: { color: textColor, callback: v => lineMode === 'months' ? v : v.toLocaleString('es-VE') + ' USD' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      destroyChart('aging');
+      charts.aging = new Chart(document.getElementById('agingChart'), {
+        type: 'bar',
+        data: { labels: agingBuckets.map(b => b.label), datasets: [{ label: 'USD', data: agingBuckets.map(b => b.usd), backgroundColor: agingBuckets.map(b => b.color), borderRadius: 5 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 145 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'right', color: textColor, font: { weight: 'bold', size: 10.5 }, formatter: v => `${v.toLocaleString('es-VE', { minimumFractionDigits: 2 })} USD (${((v / totalCartera) * 100).toFixed(2).replace('.',',')}%)` } },
+          scales: { x: { beginAtZero: true, max: 16500, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } }, y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } } }
+        }
+      });
+
+      destroyChart('cohort');
+      charts.cohort = new Chart(document.getElementById('cohortChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Tasa de Recaudo (%)', 'Mora > 90 días (%)', 'Deuda > 12 meses (%)'],
+          datasets: [
+            { label: 'Los Cortijos (05/12/26)', data: [71.01, 36.84, 56.57], backgroundColor: ['#3b82f6', '#f43f5e', '#f43f5e'], borderRadius: 5 },
+            { label: 'Mediana Miranda (124 cond.)', data: [81.68, 21.05, 11.14], backgroundColor: 'rgba(148, 163, 184, 0.65)', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } }, datalabels: { anchor: 'end', align: 'top', color: textColor, font: { weight: 'bold', size: 10.5 }, formatter: v => v.toLocaleString('es-VE', { minimumFractionDigits: 2 }) + '%' } },
+          scales: { x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }, y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => v + '%' }, grid: { color: gridColor } } }
+        }
+      });
+
+      destroyChart('sector');
+      charts.sector = new Chart(document.getElementById('sectorPriceChart'), {
+        type: 'bar',
+        data: { labels: ['Los Cortijos (112 m²)', 'Caicaguana / Lomas Lag.', 'El Hatillo (General)', 'La Boyera / Los Naranjos', 'La Lagunita'], datasets: [{ label: 'Cuota promedio (USD/m²)', data: [0.56, 0.80, 0.95, 1.10, 1.40], backgroundColor: ['#10b981', '#64748b', '#64748b', '#64748b', '#64748b'], borderRadius: 6 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 75 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'right', color: textColor, font: { weight: 'bold', size: 11 }, formatter: v => v.toLocaleString('es-VE', { minimumFractionDigits: 2 }) + ' USD/m²' } },
+          scales: { x: { beginAtZero: true, max: 1.65, ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } } }
+        }
+      });
+
+      destroyChart('rec');
+      charts.rec = new Chart(document.getElementById('recoveryChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Abr 24–Sep 25 (Etapa 1)', 'Feb 2026', 'Jul 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'],
+          datasets: [{ label: 'Recuperación Cobranza Extrajudicial (USD)', data: [9805.88, 10303.58, 1053.99, 813.88, 3325.70, 0.00], backgroundColor: ['#3b82f6', '#10b981', '#10b981', '#10b981', '#10b981', '#64748b'], borderRadius: 5 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'top', color: textColor, font: { weight: 'bold', size: 10 }, formatter: v => v > 0 ? v.toLocaleString('es-VE', { minimumFractionDigits: 2 }) + ' USD' : '0,00' } },
+          scales: { x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }, y: { beginAtZero: true, max: 12000, ticks: { color: textColor, callback: v => v.toLocaleString('es-VE') + ' USD' }, grid: { color: gridColor } } }
+        }
+      });
+    }
+
+    function renderTableAndTimeline() {
+      const isPrev25 = selectedYear === '2025' || selectedYear === '2024';
+      const sourceList = isPrev25 ? top10Init : fullDebt25;
+      document.getElementById('btnTodos25').classList.toggle('hidden', isPrev25);
+      if (isPrev25 && currentGroup === 'todos25') currentGroup = 'top10';
+
+      if (isPrev25) {
+        document.getElementById('top10Title').textContent = '10 Apartamentos con Mayor Mora — Cierre Asamblea Dic 2025';
+        document.getElementById('top10Sub').textContent = 'Total Top 10: 39.240,83 USD (80,41%) • Promedio: 3.924,08 USD/apto • PH-C1 y G-3C regularizaron en Feb 2026';
+        document.getElementById('segmentCards').innerHTML = `
+          <div class="rounded-lg border-l-4 border-rose-500 bg-rose-500/5 p-3.5"><p class="text-xs font-semibold text-rose-500 uppercase">En Juicio (2 aptos)</p><p class="text-xl font-bold mt-1">14.047,15 USD</p><p class="text-xs text-slate-500">Prom: 7.023,58 USD/apt (28,78%)</p></div>
+          <div class="rounded-lg border-l-4 border-orange-500 bg-orange-500/5 p-3.5"><p class="text-xs font-semibold text-orange-500 uppercase">ONA (1 apto)</p><p class="text-xl font-bold mt-1">5.310,25 USD</p><p class="text-xs text-slate-500">10,88% de cartera Nov 2025</p></div>
+          <div class="rounded-lg border-l-4 border-blue-500 bg-blue-500/5 p-3.5"><p class="text-xs font-semibold text-blue-500 uppercase">Siguientes 7 Aptos</p><p class="text-xl font-bold mt-1">19.883,43 USD</p><p class="text-xs text-slate-500">Prom: 2.840,49 USD/apt (40,74%)</p></div>
+        `;
+      } else {
+        document.getElementById('top10Title').textContent = '10 Apartamentos con Mayor Mora (Corte 13 de diciembre de 2026)';
+        document.getElementById('top10Sub').textContent = 'Total Top 10: 42.264,32 USD (85,86% de la mora ≥ 3m) • Promedio: 4.226,43 USD/apto';
+        document.getElementById('segmentCards').innerHTML = `
+          <div class="rounded-lg border-l-4 border-rose-500 bg-rose-500/5 p-3.5"><p class="text-xs font-semibold text-rose-500 uppercase">En Juicio Civil (2 aptos)</p><p class="text-xl font-bold mt-1">18.271,22 USD</p><p class="text-xs text-slate-500">Prom: 9.135,61 USD/apt (37,12% de mora ≥ 3m)</p></div>
+          <div class="rounded-lg border-l-4 border-orange-500 bg-orange-500/5 p-3.5"><p class="text-xs font-semibold text-orange-500 uppercase">Ente Institucional — ONA (1 apto)</p><p class="text-xl font-bold mt-1">7.389,20 USD</p><p class="text-xs text-slate-500">15,01% de mora ≥ 3m • 33 recibos IGEMAS</p></div>
+          <div class="rounded-lg border-l-4 border-blue-500 bg-blue-500/5 p-3.5"><p class="text-xs font-semibold text-blue-500 uppercase">Siguientes 7 Apartamentos</p><p class="text-xl font-bold mt-1">16.603,90 USD</p><p class="text-xs text-slate-500">Prom: 2.371,99 USD/apt (33,73% • 2 convenios)</p></div>
+        `;
+      }
+
+      let rows = currentGroup === 'top10' ? sourceList.slice(0, 10) : currentGroup === 'todos25' ? sourceList : sourceList.filter(r => r.group === currentGroup);
+      const badgeColor = g => g === 'juicio' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : g === 'ona' ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400' : g === 'siguientes' ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400' : 'bg-slate-500/15 text-slate-600 dark:text-slate-400';
+
+      const sumUsd = rows.reduce((a, r) => a + r.usd, 0);
+      const sumRec = rows.reduce((a, r) => a + r.recibos, 0);
+
+      document.getElementById('debtTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeColor(r.group)}">${r.groupLabel}</span></td>
+          <td class="py-2.5 px-3 font-bold">${r.apt}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${r.recibos}</td>
+          <td class="py-2.5 px-3">${r.owner}</td>
+          <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${fmtUSD(r.avgRec)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-rose-600 dark:text-rose-400">${fmtUSD(r.usd)}</td>
+          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${r.action}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-rose-500/10 font-bold">
+          <td class="py-2.5 px-3" colspan="2">TOTAL SELECCIÓN (${rows.length} aptos)</td>
+          <td class="py-2.5 px-3 text-right">${sumRec}</td>
+          <td class="py-2.5 px-3">Promedio / apto: ${fmtUSD(sumUsd / Math.max(rows.length, 1))}</td>
+          <td class="py-2.5 px-3 text-right">${fmtUSD(sumUsd / Math.max(sumRec, 1))}</td>
+          <td class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">${fmtUSD(sumUsd)}</td>
+          <td class="py-2.5 px-3"></td>
+        </tr>
+      `;
+
+      let evs = judicialEvents;
+      if (selectedYear !== 'none') evs = judicialEvents.filter(e => e.year === selectedYear);
+      else if (currentPeriod === 'y2026') evs = judicialEvents.filter(e => e.year === '2026');
+      else if (currentPeriod === 'hist_prev') evs = [];
+      document.getElementById('judicialTimeline').innerHTML = (evs.length ? evs : [{ date: 'Período Histórico (Hasta Ago 2023)', title: 'Sin demandas judiciales ejecutadas', desc: 'La Junta anterior dejó como recomendación iniciar acciones legales; ejecutado desde diciembre 2023.' }]).map(e => `
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-rose-600 ring-4 ring-white dark:ring-slate-900"></span>
+          <span class="text-xs font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400">${e.date}</span>
+          <h4 class="text-sm font-semibold mt-0.5">${e.title}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${e.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function syncUI() {
+      document.querySelectorAll('.period-btn').forEach(b => {
+        const on = selectedYear === 'none' && b.dataset.period === currentPeriod;
+        b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-slate-100', !on); b.classList.toggle('dark:bg-slate-800', !on);
+        b.classList.toggle('text-slate-700', !on); b.classList.toggle('dark:text-slate-300', !on);
+      });
+      document.getElementById('kpiContainer').innerHTML = getKPIs().map(k => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${colorStyles[k.color]} rounded-xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide ${textColors[k.color]}">${k.label}</p>
+          <p class="text-xl font-bold mt-1">${k.value}</p>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">${k.sub}</p>
+        </div>
+      `).join('');
+      renderCharts();
+      renderTableAndTimeline();
+    }
+
+    document.querySelectorAll('.period-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentPeriod = btn.dataset.period; selectedYear = 'none'; document.getElementById('yearFilter').value = 'none'; syncUI();
+    }));
+    document.getElementById('yearFilter').addEventListener('change', (e) => { selectedYear = e.target.value; syncUI(); });
+    document.querySelectorAll('.group-btn').forEach(btn => btn.addEventListener('click', () => {
+      currentGroup = btn.dataset.group;
+      document.querySelectorAll('.group-btn').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+      });
+      btn.classList.add('bg-blue-600', 'text-white');
+      btn.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+      renderTableAndTimeline();
+    }));
+    ['modeAvg', 'modeUsd', 'modeMonths'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      lineMode = id === 'modeAvg' ? 'avg' : id === 'modeUsd' ? 'usd' : 'months';
+      ['modeAvg', 'modeUsd', 'modeMonths'].forEach(k => document.getElementById(k).className = k === id ? 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium' : 'px-2.5 py-1 rounded text-slate-600 dark:text-slate-300 font-medium');
+      renderCharts();
+    }));
+    document.getElementById('themeToggle').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); syncUI(); });
+    syncUI();
+  </script>
+</body>
+</html>
